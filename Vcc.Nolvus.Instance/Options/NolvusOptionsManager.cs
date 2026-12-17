@@ -25,6 +25,11 @@ namespace Vcc.Nolvus.Instance.Options
         {
             var ServerOptions = await ApiManager.Service.Installer.GetVariantOptions(Instance.SettingsManager.Variant, Instance.Id);
 
+            if (ServerOptions == null)
+            {
+                return;
+            }
+
             foreach (var ServerOption in ServerOptions)
             {
                 NolvusOption Option = new NolvusOption();
@@ -120,6 +125,18 @@ namespace Vcc.Nolvus.Instance.Options
             throw new Exception(string.Format("Option {0} is not defined", Name));
         }
 
+        public string GetOptionValue(string Name, string DefaultValue)
+        {
+            INolvusOption Result;
+
+            if (_List.TryGetValue(Name, out Result) && Result.Value != null)
+            {
+                return Result.Value;
+            }
+
+            return DefaultValue;
+        }
+
         public INolvusOption GetOption(string Name)
         {
             INolvusOption Result;
@@ -144,6 +161,19 @@ namespace Vcc.Nolvus.Instance.Options
             {
                 throw new Exception(string.Format("Option {0} is not defined", Name));
             }
+        }
+
+        public bool TrySetOptionValue(string Name, string Value)
+        {
+            INolvusOption Option;
+
+            if (_List.TryGetValue(Name, out Option))
+            {
+                Option.Value = Value;
+                return true;
+            }
+
+            return false;
         }
 
         public async Task Load(XmlNode Node, INolvusInstance Instance, bool Synchronize = true)

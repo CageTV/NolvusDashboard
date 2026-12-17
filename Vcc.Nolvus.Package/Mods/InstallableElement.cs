@@ -311,7 +311,7 @@ namespace Vcc.Nolvus.Package.Mods
         {
             if (Action != ElementAction.Remove)
             {
-                await Task.WhenAll(Files.Where(x => x is NexusModFile).Select(async File => 
+                await Task.WhenAll(Files.Where(x => x is NexusModFile && !x.HasDirectDownload).Select(async File => 
                 {                    
                     if (!File.Exist() || !await File.CRCCheck())
                     {

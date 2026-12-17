@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Xml;
 using System.Linq;
 using System.IO;
@@ -49,6 +50,14 @@ namespace Vcc.Nolvus.Package.Files
         public bool ExtractInSubdirectory { get; set; }
         public InstallableElement Element { get; set; }
         public bool RequireManualDownload { get; set; }
+        public List<string> ManifestDownloadLinks { get; private set; }
+        public bool HasDirectDownload
+        {
+            get
+            {
+                return (ManifestDownloadLinks != null && ManifestDownloadLinks.Count > 0) || IsSiteUrl(DownloadLink);
+            }
+        }
         public string VersionedFileName
         {
             get
@@ -68,7 +77,7 @@ namespace Vcc.Nolvus.Package.Files
             Size = System.Convert.ToInt32(Node["Size"].InnerText);
             Element = InstallableElement;            
             CRC32 = Node["CRC32"].InnerText;
-            DownloadLink = Node["DownloadLink"].InnerText;
+            DownloadLink = ResolveDownloadLink(Node["DownloadLink"].InnerText);
 
             if (Node["RequireManualDownload"] != null)
             {
@@ -77,13 +86,78 @@ namespace Vcc.Nolvus.Package.Files
 
             if (Node["MirrorDownloadLink"] != null)
             {
-                MirrorDownloadLink = Node["MirrorDownloadLink"].InnerText;
+                MirrorDownloadLink = ResolveDownloadLink(Node["MirrorDownloadLink"].InnerText);
             }
             else
             {
                 MirrorDownloadLink = string.Empty;
             }
-            
+
+            try
+            {
+                ManifestDownloadLinks = ServiceSingleton.Files.GetManifestDownloadLinks(FileName, Size) ?? new List<string>();
+            }
+            catch
+            {
+                ManifestDownloadLinks = new List<string>();
+            }
+        }
+
+        protected static bool IsSiteUrl(string Link)
+        {
+            if (string.IsNullOrWhiteSpace(Link))
+            {
+                return false;
+            }
+
+            try
+            {
+                var SiteHost = new Uri(ServiceSingleton.Globals.SiteUrl).Host;
+                var LinkHost = new Uri(Link).Host;
+
+                return string.Equals(LinkHost, SiteHost, StringComparison.OrdinalIgnoreCase) ||
+                       LinkHost.EndsWith("." + SiteHost, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static string ResolveDownloadLink(string Link)
+        {
+            if (string.IsNullOrWhiteSpace(Link))
+            {
+                return string.Empty;
+            }
+
+            Uri ParsedLink;
+
+            if (Uri.TryCreate(Link, UriKind.Absolute, out ParsedLink) &&
+                (ParsedLink.Scheme == Uri.UriSchemeHttp || ParsedLink.Scheme == Uri.UriSchemeHttps))
+            {
+                return Link;
+            }
+
+            string BaseUrl = "https://nymphnerds.com/";
+
+            try
+            {
+                if (ServiceSingleton.Globals != null && !string.IsNullOrWhiteSpace(ServiceSingleton.Globals.SiteUrl))
+                {
+                    BaseUrl = ServiceSingleton.Globals.SiteUrl;
+                }
+            }
+            catch
+            {
+            }
+
+            if (!BaseUrl.EndsWith("/"))
+            {
+                BaseUrl += "/";
+            }
+
+            return new Uri(new Uri(BaseUrl), Link).AbsoluteUri;
         }
 
         public override string ToString()
@@ -163,7 +237,7 @@ namespace Vcc.Nolvus.Package.Files
             await Tsk;          
         }
 
-        protected virtual async Task DoDownload(string Link, DownloadProgressChangedHandler OnProgress)
+        protected async Task DownloadFileDirect(string Link, DownloadProgressChangedHandler OnProgress)
         {
             try
             {
@@ -174,6 +248,11 @@ namespace Vcc.Nolvus.Package.Files
             {                
                 throw ex;
             }
+        }
+
+        protected virtual async Task DoDownload(string Link, DownloadProgressChangedHandler OnProgress)
+        {
+            await DownloadFileDirect(Link, OnProgress);
         }
 
         public async Task<bool> CRCCheck(Action<string, int> HashProgress = null)
@@ -213,27 +292,69 @@ namespace Vcc.Nolvus.Package.Files
         {
             var Tsk = Task.Run(async () =>
             {
-                try
+                var Links = new List<Tuple<string, bool>>();
+
+                if (ManifestDownloadLinks != null)
                 {
-                    await InternalDownload(DownloadLink, OnProgress, HashProgress, RetryCount, Browser);
-                }
-                catch(Exception ex)
-                {
-                    if (MirrorDownloadLink != string.Empty)
+                    foreach (string ManifestLink in ManifestDownloadLinks)
                     {
-                        await InternalDownload(MirrorDownloadLink, OnProgress, HashProgress, RetryCount, Browser);
+                        if (!string.IsNullOrWhiteSpace(ManifestLink))
+                        {
+                            Links.Add(Tuple.Create(ManifestLink, true));
+                        }
                     }
-                    else
+                }
+
+                if (!string.IsNullOrWhiteSpace(DownloadLink))
+                {
+                    Links.Add(Tuple.Create(DownloadLink, false));
+                }
+
+                if (!string.IsNullOrWhiteSpace(MirrorDownloadLink))
+                {
+                    Links.Add(Tuple.Create(MirrorDownloadLink, false));
+                }
+
+                Links = Links
+                    .GroupBy(x => x.Item1, StringComparer.OrdinalIgnoreCase)
+                    .Select(x => x.First())
+                    .ToList();
+
+                if (Links.Count == 0)
+                {
+                    throw new Exception(string.Format("No download link found for file {0}!", FileName));
+                }
+
+                Exception LastException = null;
+
+                foreach (var Link in Links)
+                {
+                    try
                     {
-                        throw ex;
-                    }                  
+                        await InternalDownload(Link.Item1, OnProgress, HashProgress, RetryCount, Browser, Link.Item2);
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        LastException = ex;
+
+                        if (Link != Links.Last())
+                        {
+                            ServiceSingleton.Logger.Log(string.Format("Download failed for {0}, trying next link : {1}", FileName, ex.Message));
+                        }
+                    }
+                }
+
+                if (LastException != null)
+                {
+                    throw LastException;
                 }
             });
 
             await Tsk;
         }
 
-        private async Task InternalDownload(string Link, DownloadProgressChangedHandler OnProgress, Action<string, int> HashProgress, int RetryCount, Func<IBrowserInstance> Browser)
+        private async Task InternalDownload(string Link, DownloadProgressChangedHandler OnProgress, Action<string, int> HashProgress, int RetryCount, Func<IBrowserInstance> Browser, bool IsDirectLink = false)
         {
             var Tsk = Task.Run(async () =>
             {
@@ -251,9 +372,13 @@ namespace Vcc.Nolvus.Package.Files
 
                         try
                         {
-                            if (RequireManualDownload)
+                            if (RequireManualDownload && !IsDirectLink)
                             {
                                 await Browser().AwaitUserDownload(Link, FileName, OnProgress);
+                            }
+                            else if (IsDirectLink)
+                            {
+                                await DownloadFileDirect(Link, OnProgress);
                             }
                             else
                             {
@@ -267,6 +392,11 @@ namespace Vcc.Nolvus.Package.Files
                             if (ex.InnerException != null) CaughtException = ex.InnerException;
 
                             ServiceSingleton.Logger.Log(string.Format("Error during file download {0} with error {1}", FileName, CaughtException.Message));
+
+                            if (CaughtException is UnauthorizedAccessException)
+                            {
+                                throw new Exception(string.Format("Download refused for file {0} : {1}", FileName, CaughtException.Message));
+                            }
                         }
                     }
                     else

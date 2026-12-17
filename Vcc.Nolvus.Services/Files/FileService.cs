@@ -4,7 +4,10 @@ using System.Linq;
 using System.Text;
 using System.IO;
 using System.Threading.Tasks;
+using System.Net.Http;
+using Newtonsoft.Json.Linq;
 using Vcc.Nolvus.Core.Interfaces;
+using Vcc.Nolvus.Core.Services;
 using System.Security.Cryptography;
 using Vcc.Nolvus.Core.Events;
 using Vcc.Nolvus.Core.Misc;
@@ -19,6 +22,15 @@ namespace Vcc.Nolvus.Services.Files
     public class FileService : IFileService
     {        
         private MegaApiClient MegaApi = null;
+        private readonly object ManifestLock = new object();
+        private Dictionary<string, List<ManifestEntry>> ManifestFiles = null;
+        private DateTime ManifestLoadedUtc = DateTime.MinValue;
+
+        private class ManifestEntry
+        {
+            public List<string> Urls { get; set; }
+            public long Size { get; set; }
+        }
 
         private MegaApiClient CreateMegaApi()
         {
@@ -68,6 +80,197 @@ namespace Vcc.Nolvus.Services.Files
                 return new FileDownloader();
             }
         }       
+
+        public string GetManifestDownloadLink(string FileName, long Size)
+        {
+            var Links = GetManifestDownloadLinks(FileName, Size);
+
+            return Links.Count > 0 ? Links[0] : string.Empty;
+        }
+
+        public List<string> GetManifestDownloadLinks(string FileName, long Size)
+        {
+            var Result = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(FileName))
+            {
+                return Result;
+            }
+
+            try
+            {
+                lock (ManifestLock)
+                {
+                    if (ManifestLoadedUtc == DateTime.MinValue)
+                    {
+                        ManifestLoadedUtc = DateTime.UtcNow;
+                        ManifestFiles = LoadManifestFiles();
+                    }
+                }
+            }
+            catch (Exception Ex)
+            {
+                ServiceSingleton.Logger.Log("Unable to read download manifest : " + Ex.Message);
+                return Result;
+            }
+
+            lock (ManifestLock)
+            {
+                List<ManifestEntry> Entries;
+
+                if (ManifestFiles == null || !ManifestFiles.TryGetValue(FileName, out Entries) || Entries.Count == 0)
+                {
+                    return Result;
+                }
+
+                ManifestEntry Match = Entries.FirstOrDefault(x => Size > 0 && x.Size == Size) ?? Entries.First();
+
+                if (Match.Urls != null)
+                {
+                    Result.AddRange(Match.Urls);
+                }
+
+                return Result;
+            }
+        }
+
+        private Dictionary<string, List<ManifestEntry>> LoadManifestFiles()
+        {
+            var Result = new Dictionary<string, List<ManifestEntry>>(StringComparer.OrdinalIgnoreCase);
+            string SiteUrl = "https://nymphnerds.com/";
+
+            try
+            {
+                if (ServiceSingleton.Globals != null && !string.IsNullOrWhiteSpace(ServiceSingleton.Globals.SiteUrl))
+                {
+                    SiteUrl = ServiceSingleton.Globals.SiteUrl;
+                }
+            }
+            catch
+            {
+            }
+
+            if (!SiteUrl.EndsWith("/"))
+            {
+                SiteUrl += "/";
+            }
+
+            string ManifestUrl = SiteUrl + "downloads/manifest.json";
+
+            using (var Client = new HttpClient())
+            {
+                Client.Timeout = TimeSpan.FromSeconds(15);
+
+                try
+                {
+                    Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", ServiceSingleton.Globals.NolvusUserAgent);
+                }
+                catch
+                {
+                }
+
+                string Json = Client.GetStringAsync(ManifestUrl).GetAwaiter().GetResult();
+                JObject Root = JObject.Parse(Json);
+
+                foreach (JProperty RepoProperty in Root.Properties())
+                {
+                    JObject Repo = RepoProperty.Value as JObject;
+
+                    if (Repo == null)
+                    {
+                        continue;
+                    }
+
+                    JArray Files = Repo["files"] as JArray;
+
+                    if (Files == null)
+                    {
+                        continue;
+                    }
+
+                    foreach (JObject FileObject in Files.OfType<JObject>())
+                    {
+                        string Name = (string)FileObject["name"];
+                        long Size = 0;
+
+                        if (FileObject["size"] != null)
+                        {
+                            long.TryParse(FileObject["size"].ToString(), out Size);
+                        }
+
+                        var Urls = new List<string>();
+                        AddManifestUrl(SiteUrl, Urls, (string)FileObject["url"]);
+
+                        JArray UrlItems = FileObject["urls"] as JArray;
+
+                        if (UrlItems != null)
+                        {
+                            foreach (JToken UrlItem in UrlItems)
+                            {
+                                AddManifestUrl(SiteUrl, Urls, UrlItem == null ? null : UrlItem.ToString());
+                            }
+                        }
+
+                        AddManifestUrl(SiteUrl, Urls, (string)FileObject["mirror"]);
+                        AddManifestUrl(SiteUrl, Urls, (string)FileObject["mirrorUrl"]);
+
+                        if (string.IsNullOrWhiteSpace(Name) || Urls.Count == 0)
+                        {
+                            continue;
+                        }
+
+                        List<ManifestEntry> Entries;
+
+                        if (!Result.TryGetValue(Name, out Entries))
+                        {
+                            Entries = new List<ManifestEntry>();
+                            Result[Name] = Entries;
+                        }
+
+                        Entries.Add(new ManifestEntry() { Urls = Urls, Size = Size });
+                    }
+                }
+            }
+
+            ServiceSingleton.Logger.Log("Loaded download manifest : " + ManifestUrl + " (" + Result.Count + " files)");
+
+            return Result;
+        }
+
+        private static void AddManifestUrl(string SiteUrl, List<string> Urls, string Url)
+        {
+            string ResolvedUrl = ResolveSiteUrl(SiteUrl, Url);
+
+            if (!string.IsNullOrWhiteSpace(ResolvedUrl) && !Urls.Contains(ResolvedUrl, StringComparer.OrdinalIgnoreCase))
+            {
+                Urls.Add(ResolvedUrl);
+            }
+        }
+
+        private static string ResolveSiteUrl(string SiteUrl, string Url)
+        {
+            if (string.IsNullOrWhiteSpace(Url))
+            {
+                return string.Empty;
+            }
+
+            Uri AbsoluteUri;
+
+            if (Uri.TryCreate(Url, UriKind.Absolute, out AbsoluteUri) &&
+                (AbsoluteUri.Scheme == Uri.UriSchemeHttp || AbsoluteUri.Scheme == Uri.UriSchemeHttps))
+            {
+                return AbsoluteUri.AbsoluteUri;
+            }
+
+            try
+            {
+                return new Uri(new Uri(SiteUrl), Url).AbsoluteUri;
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
 
         public async Task DownloadFile(string UrlAddress, string Location, DownloadProgressChangedHandler OnProgress)
         {

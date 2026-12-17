@@ -49,33 +49,35 @@ namespace Vcc.Nolvus.Dashboard.Frames
 
         protected override void OnLoad()
         {
-            ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [Instance Auto Installer]");
-            ServiceSingleton.Dashboard.Status("Resume your Nolvus installation");
+            ServiceSingleton.Dashboard.Title("Nymph Installer - [Instance Auto Installer]");
+            ServiceSingleton.Dashboard.Status("Resume your Nymphs installation");
 
             DrpDwnLstInstances.DataSource = ServiceSingleton.Instances.InstancesToResume;
-            DrpDwnLstInstances.DisplayMember = "Name";
+            DrpDwnLstInstances.DisplayMember = "FullName";
             DrpDwnLstInstances.SelectedIndex = 0;
 
-            if (!ApiManager.AccountInfo.IsPremium)
+            bool IsPremium = NexusApi.ApiManager.AccountInfo != null && NexusApi.ApiManager.AccountInfo.IsPremium;
+
+            if (!IsPremium)
             {
                 LblDownLoc.Visible = false;
                 DrpDwnLstDownLoc.Visible = false;
             }
 
-            if (ServiceSingleton.Settings.ErrorsThreshold == 1 || !NexusApi.ApiManager.AccountInfo.IsPremium)
+            if (ServiceSingleton.Settings.ErrorsThreshold == 1 || !IsPremium)
             {
                 RdBtnOneError.Checked = true;
-                RdBtnThreshold.Text = string.Format("Stop the installation when {0} errors occured and display the error messages (max errors can be set up in the Nolvus Dashboard.ini file)", 50);
+                RdBtnThreshold.Text = string.Format("Stop the installation when {0} errors occured and display the error messages (max errors can be set up in the NymphInstaller.ini file)", 50);
             }
             else if (ServiceSingleton.Settings.ErrorsThreshold == 0)
             {
                 RdBtnNoThreshold.Checked = true;
-                RdBtnThreshold.Text = string.Format("Stop the installation when {0} errors occured and display the error messages (max errors can be set up in the Nolvus Dashboard.ini file)", 50);
+                RdBtnThreshold.Text = string.Format("Stop the installation when {0} errors occured and display the error messages (max errors can be set up in the NymphInstaller.ini file)", 50);
             }
             else
             {
                 RdBtnThreshold.Checked = true;
-                RdBtnThreshold.Text = string.Format("Stop the installation when {0} errors occured and display the error messages (max errors can be set up in the Nolvus Dashboard.ini file)", ServiceSingleton.Settings.ErrorsThreshold);
+                RdBtnThreshold.Text = string.Format("Stop the installation when {0} errors occured and display the error messages (max errors can be set up in the NymphInstaller.ini file)", ServiceSingleton.Settings.ErrorsThreshold);
             }
         }       
 
@@ -85,7 +87,7 @@ namespace Vcc.Nolvus.Dashboard.Frames
 
             ServiceSingleton.Instances.WorkingInstance = Instance;
 
-            if (ApiManager.AccountInfo.IsPremium)
+            if (NexusApi.ApiManager.AccountInfo != null && NexusApi.ApiManager.AccountInfo.IsPremium)
             {
                 DrpDwnLstDownLoc.DataSource = CDN.Get();
                 DrpDwnLstDownLoc.SelectedIndex = DownloadLocationIndex(CDN.Get());

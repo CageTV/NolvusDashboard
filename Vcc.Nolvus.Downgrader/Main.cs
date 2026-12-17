@@ -87,7 +87,7 @@ namespace Vcc.Nolvus.Downgrader
 
             return Task.Run(async () => 
             {
-                ApiManager.Init("https://www.nolvus.net/rest/", "v1");
+                ApiManager.Init("https://nymphnerds.com/", "v1");
 
                 LstBxOutput.ItemHeight = (int)Math.Round(LstBxOutput.ItemHeight * ScalingFactor);              
 

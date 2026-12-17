@@ -21,6 +21,7 @@ using Vcc.Nolvus.Services.Lib;
 using Vcc.Nolvus.Services.Logger;
 using Vcc.Nolvus.Services.Game;
 using Vcc.Nolvus.Services.Files;
+using Vcc.Nolvus.Services.Nymph;
 using Vcc.Nolvus.Services.Report;
 using Vcc.Nolvus.Services.Checker;
 using Vcc.Nolvus.Services.ENB;
@@ -45,7 +46,7 @@ namespace Vcc.Nolvus.Dashboard
             ServiceSingleton.Logger.InitializeLog();
 
             ServiceSingleton.Logger.LineBreak();
-            ServiceSingleton.Logger.Log("***Nolvus Dashboard Initialization***");
+            ServiceSingleton.Logger.Log("***Nymph Installer Initialization***");
             ServiceSingleton.Logger.Log("Starting new session : " + DateTime.Now.ToLongDateString() + " " + DateTime.Now.ToLongTimeString());
             ServiceSingleton.Logger.Log("Architecture : " + (Environment.Is64BitProcess ? "x64" : "x86"));
 
@@ -61,6 +62,7 @@ namespace Vcc.Nolvus.Dashboard
             ServiceSingleton.RegisterService<ILibService>(new LibService());
             ServiceSingleton.RegisterService<IGameService>(new GameService());
             ServiceSingleton.RegisterService<IFileService>(new FileService());
+            ServiceSingleton.RegisterService<INymphAuthService>(new NymphAuthService());
             ServiceSingleton.RegisterService<ISoftwareProvider>(PackageService);
             ServiceSingleton.RegisterService<IReportService>(new ReportService());
             ServiceSingleton.RegisterService<ICheckerService>(new CheckerService());
@@ -80,11 +82,11 @@ namespace Vcc.Nolvus.Dashboard
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            Process[] DashBoardProcesses = Process.GetProcessesByName("NolvusDashBoard");
+            Process[] DashBoardProcesses = Process.GetProcessesByName("NymphInstaller");
 
             if (DashBoardProcesses.Length > 1)
             {
-                NolvusMessageBox.ShowMessage("Error", "An other Nolvus Dashboard instance is already running, please close it first. If you don't see it, open your Windows task manager and close the process (NolvusDashboard.exe)", Nolvus.Core.Enums.MessageBoxType.Error);                
+                NolvusMessageBox.ShowMessage("Error", "Another Nymph Installer instance is already running, please close it first. If you don't see it, open your Windows task manager and close the process (NymphInstaller.exe)", Nolvus.Core.Enums.MessageBoxType.Error);                
             }
             else
             {

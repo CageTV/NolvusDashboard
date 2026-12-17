@@ -1,66 +1,82 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
+using System;
 using System.Drawing;
-using System.Data;
-using System.Linq;
-using System.Text;
 using System.IO;
-using System.Net;
-using System.Diagnostics;
 using System.Threading.Tasks;
 using Vcc.Nolvus.Core.Interfaces;
 using Vcc.Nolvus.Core.Frames;
 using Vcc.Nolvus.Core.Services;
-using Vcc.Nolvus.Api.Installer.Services;
 using Vcc.Nolvus.Dashboard.Core;
+using Vcc.Nolvus.Dashboard.Frames;
+using Vcc.Nolvus.Services.Settings;
 
 namespace Vcc.Nolvus.Dashboard.Frames.Settings
 {
     public partial class NolvusFrame : DashboardFrame
     {
-        private const string IniFile = @"[Path]
-GamePath={0}
-
-[Nexus]
-ApiKey={1}
-UserAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/86.0.4240.75 Safari/537.36
-
-[Nolvus]
-Version=v1
-UserName={2}
-Password={3}
-UserAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/86.0.4240.75 Safari/537.36 Edge/18.19582
-
-[Process]
-Count = {4}
-Retry = 3
-ErrorsThreshold = 50
-
-[Misc]
-ForceAA=False
-RefreshInterval=10
-";
-
         public NolvusFrame()
         {
             InitializeComponent();
         }
 
         public NolvusFrame(IDashboard Dashboard, FrameParameters Params)
-            :base(Dashboard, Params)
+            : base(Dashboard, Params)
         {
             InitializeComponent();
         }
 
         protected override void OnLoad()
-        {            
+        {
             LblCheck.Visible = false;
 
-            TxtBxUserName.Text = SettingsCache.NolvusUser;
-            TxtBxPassword.Text = SettingsCache.NolvusPassword;
+            try
+            {
+                TxtBxUserName.Text = ServiceSingleton.Globals.SiteEmail;
+                TxtBxPassword.Text = ServiceSingleton.Globals.SitePassword;
+                TxtBxToken.Text = ServiceSingleton.Globals.InstallerToken;
+            }
+            catch
+            {
+            }
+
+            UpdateSignStatus();
         }
-       
+
+        private void UpdateSignStatus()
+        {
+            try
+            {
+                var Auth = ServiceSingleton.GetService<INymphAuthService>();
+
+                if (Auth != null && Auth.IsSignedIn)
+                {
+                    LblSignStatus.ForeColor = Color.FromArgb(92, 184, 92);
+                    LblSignStatus.Text = "Signed in as " + Auth.SignedInEmail + ".";
+                }
+                else
+                {
+                    LblSignStatus.ForeColor = Color.Gray;
+                    LblSignStatus.Text = "Not signed in.";
+                }
+            }
+            catch
+            {
+                LblSignStatus.ForeColor = Color.Gray;
+                LblSignStatus.Text = "Not signed in.";
+            }
+        }
+
+        private void SetSignStatus(string Value, bool Error)
+        {
+            if (InvokeRequired)
+            {
+                Invoke((System.Action<string, bool>)SetSignStatus, Value, Error);
+                return;
+            }
+
+            LblSignStatus.ForeColor = Error ? Color.FromArgb(217, 83, 79) : Color.FromArgb(92, 184, 92);
+            LblSignStatus.Text = Value;
+        }
+
         public void SetCheck(string Value, bool Error)
         {
             if (InvokeRequired)
@@ -79,7 +95,6 @@ RefreshInterval=10
             }
 
             LblCheck.Text = Value;
-
             LblCheck.Visible = true;
         }
 
@@ -91,7 +106,7 @@ RefreshInterval=10
                 return;
             }
 
-            BtnContinue.Text = "Validating...";
+            BtnContinue.Text = "Starting...";
             BtnContinue.Enabled = false;
         }
 
@@ -99,7 +114,7 @@ RefreshInterval=10
         {
             if (InvokeRequired)
             {
-                Invoke((System.Action)ShowLoading);
+                Invoke((System.Action)HideLoading);
                 return;
             }
 
@@ -107,41 +122,115 @@ RefreshInterval=10
             BtnContinue.Enabled = true;
         }
 
-        private Task<bool> NolvusAuthenticate()
+        private async void BtnSignIn_Click(object sender, EventArgs e)
         {
-            return Task.Run(async () =>
-            {              
-                ApiManager.Init(ServiceSingleton.Globals.ApiUrl, "v1", TxtBxUserName.Text, TxtBxPassword.Text);
+            string Email = TxtBxUserName.Text.Trim();
+            string Password = TxtBxPassword.Text;
 
-                return await ApiManager.Service.Installer.Authenticate(TxtBxUserName.Text, TxtBxPassword.Text);                                                    
-            });
+            if (Email == string.Empty || Password == string.Empty)
+            {
+                SetSignStatus("Enter your nymphnerds.com email (or username) and password.", true);
+                return;
+            }
+
+            BtnSignIn.Text = "Signing in...";
+            BtnSignIn.Enabled = false;
+
+            try
+            {
+                await ServiceSingleton.NymphAuth.SignIn(Email, Password);
+                SetSignStatus("Signed in as " + Email + ".", false);
+            }
+            catch (Exception ex)
+            {
+                SetSignStatus(ex.Message, true);
+            }
+            finally
+            {
+                BtnSignIn.Text = "Sign in";
+                BtnSignIn.Enabled = true;
+            }
         }
 
         private async void BtnContinue_Click(object sender, EventArgs e)
         {
-            if (TxtBxUserName.Text.Trim() == string.Empty || TxtBxPassword.Text.Trim() == string.Empty)
+            string Email = TxtBxUserName.Text.Trim();
+            string Password = TxtBxPassword.Text;
+            string Token = TxtBxToken.Text.Trim();
+
+            if (Email == string.Empty && Password == string.Empty && Token == string.Empty)
             {
-                this.SetCheck("You must enter your user name/password!", true);
-            }
-            else
-            {
-                ShowLoading();
-                SetCheck("Connecting to Nolvus...", false);
-                                
-                if (!await NolvusAuthenticate())
+                bool AlreadySignedIn = false;
+
+                try
                 {
-                    HideLoading();
-                    SetCheck("Invalid user name / password or your account has not been activated!", true);
+                    AlreadySignedIn = ServiceSingleton.NymphAuth != null && ServiceSingleton.NymphAuth.IsSignedIn;
                 }
-                else
+                catch
                 {
-                    SettingsCache.NolvusUser = TxtBxUserName.Text;
-                    SettingsCache.NolvusPassword = TxtBxPassword.Text;
+                }
 
-                    File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NolvusDashboard.ini"), string.Format(IniFile, SettingsCache.GameDirectory, SettingsCache.NexusApiKey, SettingsCache.NolvusUser, ServiceSingleton.Lib.EncryptString(SettingsCache.NolvusPassword), Environment.ProcessorCount));
+                if (!AlreadySignedIn)
+                {
+                    SetCheck("Sign in with your nymphnerds.com account, or enter an installer token.", true);
+                    return;
+                }
+            }
 
-                    await ServiceSingleton.Dashboard.LoadFrameAsync<StartFrame>();
-                }                          
+            ShowLoading();
+
+            try
+            {
+                if (Email != string.Empty && Password != string.Empty)
+                {
+                    try
+                    {
+                        await ServiceSingleton.NymphAuth.SignIn(Email, Password);
+                    }
+                    catch (Exception ex)
+                    {
+                        if (Token == string.Empty)
+                        {
+                            HideLoading();
+                            SetCheck("Sign in failed : " + ex.Message, true);
+                            return;
+                        }
+                    }
+                }
+
+                File.WriteAllText(
+                    Path.Combine(AppDomain.CurrentDomain.BaseDirectory, SettingsService.IniFile),
+                    string.Format(
+                        SettingsService.DefaultIniTemplate,
+                        SettingsCache.GameDirectory,
+                        SettingsCache.NexusApiKey,
+                        Environment.ProcessorCount));
+
+                if (Email != string.Empty)
+                {
+                    ServiceSingleton.Globals.SiteEmail = Email;
+                }
+
+                if (Password != string.Empty)
+                {
+                    ServiceSingleton.Globals.SitePassword = Password;
+                }
+
+                if (ServiceSingleton.NymphAuth != null && ServiceSingleton.NymphAuth.Session != string.Empty)
+                {
+                    ServiceSingleton.Globals.SiteSession = ServiceSingleton.NymphAuth.Session;
+                }
+
+                ServiceSingleton.Globals.InstallerToken = Token;
+
+                SetCheck("Starting Nymph Installer...", false);
+
+                await ServiceSingleton.Dashboard.LoadFrameAsync<StartFrame>();
+            }
+            catch (Exception ex)
+            {
+                HideLoading();
+                SetCheck("Unable to write settings : " + ex.Message, true);
             }
         }
 

@@ -37,7 +37,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Remap.v6
         {
             InitializeComponent();
 
-            ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [Remap Instance]");
+            ServiceSingleton.Dashboard.Title("Nymph Installer - [Remap Instance]");
             ServiceSingleton.Dashboard.Info("Choose a new path to move your instance to");
         }        
 
@@ -57,9 +57,9 @@ namespace Vcc.Nolvus.Dashboard.Frames.Remap.v6
         {
             ServiceSingleton.Dashboard.Status("Checking Mod Organizer 2 shortcuts...");
 
-            if (!ModOrganizer.CheckIfExecutableExists("Nolvus", ServiceSingleton.Instances.WorkingInstance.SettingsManager.InstallDir))
+            if (!ModOrganizer.CheckIfExecutableExists("Nymph Installer", ServiceSingleton.Instances.WorkingInstance.SettingsManager.InstallDir))
             {
-                throw new Exception("The Mod Organizer 2 Nolvus shortcut doesn't exist!");
+                throw new Exception("The Mod Organizer 2 Nymph Installer shortcut doesn't exist!");
             }
             else if (!ModOrganizer.CheckIfExecutableExists("SKSE", ServiceSingleton.Instances.WorkingInstance.SettingsManager.InstallDir))
             {
@@ -101,7 +101,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Remap.v6
         {
             ServiceSingleton.Dashboard.Status("Modifying Mord Organizer 2 executables...");
 
-            ModOrganizer.ModifyExecutable("Nolvus", NewInstallPath, Path.Combine(NewInstallPath, "MO2", "NolvusLauncher.exe").Replace(@"\", @"/"), @"\""" + StockGamePath.Replace(@"\", @"\\") + @"\""", Path.Combine(NewInstallPath, "MO2").Replace(@"\", @"/"));
+            ModOrganizer.ModifyExecutable("Nymph Installer", NewInstallPath, Path.Combine(NewInstallPath, "MO2", "NymphLauncher.exe").Replace(@"\", @"/"), @"\""" + StockGamePath.Replace(@"\", @"\\") + @"\""", Path.Combine(NewInstallPath, "MO2").Replace(@"\", @"/"));
             ServiceSingleton.Dashboard.Progress(10);
             ModOrganizer.ModifyExecutable("SKSE", NewInstallPath, Path.Combine(StockGamePath, "skse64_loader.exe").Replace(@"\", @"/"), string.Empty, StockGamePath.Replace(@"\", @"/"));
             ServiceSingleton.Dashboard.Progress(20);

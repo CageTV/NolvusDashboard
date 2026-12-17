@@ -47,7 +47,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
                 case Strings.NolvusAscension:
                     ServiceSingleton.Dashboard.LoadFrame<v5.ENBFrame>();
                     break;
-                case Strings.NolvusAwakening:
+                default:
                     ServiceSingleton.Dashboard.LoadFrame<v6.ENBFrame>();
                     break;
             }            
@@ -57,7 +57,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
         {
             if (NolvusMessageBox.ShowConfirmation("Confirmation", "Page file size configuration is REALLY IMPORTANT to avoid crashes, be sure you set it up correctly. Do you want to continue?") == DialogResult.Yes)
             {
-                if (NexusApi.ApiManager.AccountInfo.IsPremium)
+                if (NexusApi.ApiManager.AccountInfo != null && NexusApi.ApiManager.AccountInfo.IsPremium)
                 {
                     ServiceSingleton.Dashboard.LoadFrame<CDNFrame>();
                 }
@@ -71,7 +71,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
 
         private void LnkLblPageFile_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start("https://www.nolvus.net/appendix/pagefile");
+            Process.Start("https://nymphnerds.com/");
         }
     }
 }

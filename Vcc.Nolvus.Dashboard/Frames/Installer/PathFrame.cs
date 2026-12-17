@@ -106,7 +106,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
                 case Strings.NolvusAscension:
                     ServiceSingleton.Dashboard.LoadFrameAsync<v5.PerformanceFrame>();
                     break;
-                case Strings.NolvusAwakening:
+                default:
                     ServiceSingleton.Dashboard.LoadFrameAsync<v6.PerformanceFrame>();
                     break;
             }                        

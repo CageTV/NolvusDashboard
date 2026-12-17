@@ -110,7 +110,10 @@ namespace Vcc.Nolvus.Components.Controls
             e.DrawBackground();            
 
             e.Graphics.DrawRectangle(Pens.Silver, 3, 5 + Top, 150, 95);
-            e.Graphics.DrawImage(NolvusList.ImageObject, 3, 5 + Top, 150, 95);
+            if (NolvusList.ImageObject != null)
+            {
+                e.Graphics.DrawImage(NolvusList.ImageObject, 3, 5 + Top, 150, 95);
+            }
             e.Graphics.DrawString(NolvusList.Name, IFont, Brushes.White, 155, 3 + Top);
       
 

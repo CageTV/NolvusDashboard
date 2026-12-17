@@ -60,13 +60,13 @@ namespace Vcc.Nolvus.Dashboard.Frames.Manager.Options.v6
             TglBtnNewValue.Visible = false;
             DrpDwnLstNewValue.Visible = false;
 
-            ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [Options Manager]");
+            ServiceSingleton.Dashboard.Title("Nymph Installer - [Options Manager]");
             ServiceSingleton.Dashboard.Info("Select an option to change");
         }
 
         private int ValueIndex(IEnumerable<INolvusOptionChoiceDTO> Values, string Option)
         {
-            var Index = Values.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue(Option));
+            var Index = Values.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue(Option, string.Empty));
 
             return Index == -1 ? 0 : Index;
         }
@@ -290,7 +290,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Manager.Options.v6
                 }
                 else
                 {
-                    NolvusMessageBox.ShowMessage("Info", string.Format("{0} doesn't have any mod associated with it for {1}!\n\nThis Option Could be linked to an older or newer Nolvus version.\n\nCheck for Nolvus list update.", CurrentOption.Name, Instance.FullName), MessageBoxType.Error);
+                    NolvusMessageBox.ShowMessage("Info", string.Format("{0} doesn't have any mod associated with it for {1}!\n\nThis Option Could be linked to an older or newer Nymphs version.\n\nCheck for Nymphs list update.", CurrentOption.Name, Instance.FullName), MessageBoxType.Error);
                 }
             }
             catch (Exception ex)
@@ -313,7 +313,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Manager.Options.v6
 
             foreach(var OptionChecker in Checkers)
             {
-                if (OptionsManager.GetOption(OptionChecker.OptionName).Value == OptionChecker.Value && !OptionChecker.Accept)
+                if (OptionsManager.OptionExists(OptionChecker.OptionName) && OptionsManager.GetOption(OptionChecker.OptionName).Value == OptionChecker.Value && !OptionChecker.Accept)
                 {
                     Message = string.Format("{0} can not be changed to {1} when {2} is {3}", CurrentOption.FriendlyName, GetFormatedValue(false), OptionChecker.OptionFriendlyName, OptionChecker.FormattedValue);
                     return false;

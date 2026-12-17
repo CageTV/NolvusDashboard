@@ -211,8 +211,8 @@
   <data name="Amon_ENB" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\Amon-ENB.jpg;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="NolvusLauncher" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\bin\NolvusLauncher.exe;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  <data name="NymphLauncher" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\bin\NymphLauncher.exe;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="compass_l_250" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\compass_l_250.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>

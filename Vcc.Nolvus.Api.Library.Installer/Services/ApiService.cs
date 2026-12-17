@@ -55,6 +55,19 @@ namespace Vcc.Nolvus.Api.Installer.Services
             Client.BaseAddress = new Uri(Url);
             Client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));            
         }
+
+        private async Task ApplyAuthentication()
+        {
+            if (_TokenService != null)
+            {
+                var authToken = await _TokenService.GetAuthenticationToken();
+
+                if (!string.IsNullOrWhiteSpace(authToken))
+                {
+                    Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", authToken);
+                }
+            }
+        }
         
         public void RegisterController<T>(T Controller) where T : class
         {            
@@ -114,9 +127,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T Result = default(T);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
            
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             var Response = await Client.GetAsync(ApiMethod);
 
@@ -138,9 +151,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T Result = default(T);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             var Response = await Client.GetAsync(ApiMethod);
 
@@ -169,9 +182,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T Result = default(T);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
             
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             var Response = await Client.GetAsync(ApiMethod + "/" + Id);
 
@@ -193,9 +206,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T Result = default(T);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             var Response = await Client.GetAsync(ApiMethod + "/" + Id);
 
@@ -224,9 +237,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T Result = default(T);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
                                         
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             string Params = ParametersBuilder.GetQueryStringFromParameters(Parameters);
 
@@ -249,9 +262,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T Result = default(T);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             string Params = ParametersBuilder.GetQueryStringFromParameters(Parameters);
 
@@ -281,9 +294,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T Result = default(T);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
            
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             HttpResponseMessage Response = new HttpResponseMessage();
 
@@ -306,9 +319,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T Result = default(T);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             HttpResponseMessage Response = new HttpResponseMessage();
 
@@ -343,9 +356,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T Result = default(T);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             HttpResponseMessage Response = new HttpResponseMessage();
 
@@ -369,9 +382,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T Result = default(T);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             HttpResponseMessage Response = new HttpResponseMessage();
 
@@ -407,9 +420,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T2 Result = default(T2);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             HttpResponseMessage Response = new HttpResponseMessage();
 
@@ -432,9 +445,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T2 Result = default(T2);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             HttpResponseMessage Response = new HttpResponseMessage();
 
@@ -472,9 +485,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T2 Result = default(T2);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             HttpResponseMessage Response = new HttpResponseMessage();
 
@@ -507,9 +520,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
 
         public async Task<HttpResponseMessage> PostPolyMorphic(string ApiMethod, Dictionary<string, object> Parameters)
         {            
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             HttpResponseMessage Response = new HttpResponseMessage();
 
@@ -527,10 +540,10 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T2 Result = default(T2);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
             
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             HttpResponseMessage Response = new HttpResponseMessage();
 
@@ -554,9 +567,9 @@ namespace Vcc.Nolvus.Api.Installer.Services
         {
             T2 Result = default(T2);
 
-            var token = await _TokenService.GetAuthenticationToken();
+            await ApplyAuthentication();
 
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
 
             HttpResponseMessage Response = new HttpResponseMessage();
 

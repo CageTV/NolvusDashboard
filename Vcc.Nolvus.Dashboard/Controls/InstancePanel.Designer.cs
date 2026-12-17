@@ -73,7 +73,7 @@
             this.LblInstanceName.Name = "LblInstanceName";
             this.LblInstanceName.Size = new System.Drawing.Size(572, 28);
             this.LblInstanceName.TabIndex = 1;
-            this.LblInstanceName.Text = "Nolvus Regular";
+            this.LblInstanceName.Text = "Nymphs Regular";
             // 
             // LblVersion
             // 

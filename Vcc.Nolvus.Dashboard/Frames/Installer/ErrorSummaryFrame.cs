@@ -45,7 +45,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
         {
             ServiceSingleton.Dashboard.ClearInfo();
 
-            ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [Installation Failed]");
+            ServiceSingleton.Dashboard.Title("Nymph Installer - [Installation Failed]");
             ServiceSingleton.Dashboard.Status("Installation is not completed, please review errors.");
             ServiceSingleton.Dashboard.Info(string.Format("Error(s) : {0}", ServiceSingleton.Packages.ErrorHandler.ErrorsCount));
 
@@ -77,7 +77,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
 
         private void BtnFix_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/appendix/installer/faq");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private void ErrorsPanel_Resize(object sender, EventArgs e)

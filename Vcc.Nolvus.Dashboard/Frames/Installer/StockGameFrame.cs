@@ -29,7 +29,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
     {
         string AEMSG1 = "You need to buy Skyrim Anniversary Edition or if you already have Skyrim Special Edition, buy the Anniversary Upgrade";
         string AEMSG2 = "If you already have the Anniversary Edition, be sure you ran the game once from steam and when prompted download all content then close Skyrim";        
-        string AEMSG3 = "More info here ==> https://www.nolvus.net/appendix/installer/skyrim_setup";        
+        string AEMSG3 = "More info here ==> https://nymphnerds.com/";        
 
 
         public StockGameFrame()
@@ -46,7 +46,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
         protected override async Task OnLoadedAsync()
         {
                             
-            ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [Stock Game Installation]");
+            ServiceSingleton.Dashboard.Title("Nymph Installer - [Stock Game Installation]");
             ServiceSingleton.Dashboard.Info("Stock Game Installation");
 
             ServiceSingleton.Dashboard.DisableSettings();

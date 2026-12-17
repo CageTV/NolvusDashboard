@@ -2489,7 +2489,7 @@ ccafdsse001-dwesanctuary.esm";
 
         private void CreateLauncher()
         {
-            File.WriteAllBytes(Path.Combine(ServiceSingleton.Instances.WorkingInstance.SettingsManager.InstallDir, "MO2", "NolvusLauncher.exe"), Properties.Resources.NolvusLauncher);
+            File.WriteAllBytes(Path.Combine(ServiceSingleton.Instances.WorkingInstance.SettingsManager.InstallDir, "MO2", "NymphLauncher.exe"), Properties.Resources.NymphLauncher);
         }
 
         private void AddExecutables()
@@ -2498,7 +2498,7 @@ ccafdsse001-dwesanctuary.esm";
 
             var MO2Folder = Path.Combine(Instance.SettingsManager.InstallDir, "MO2");
 
-            AddExecutable(MO2Folder, @"\""" + Instance.SettingsManager.StockGame.Replace(@"\", @"\\") + @"\""", Path.Combine(Instance.SettingsManager.InstallDir, "MO2", "NolvusLauncher.exe").Replace(@"\", @"/"), false, true, "Nolvus", true, Path.Combine(Instance.SettingsManager.InstallDir, "MO2").Replace(@"\", @"/"));
+            AddExecutable(MO2Folder, @"\""" + Instance.SettingsManager.StockGame.Replace(@"\", @"\\") + @"\""", Path.Combine(Instance.SettingsManager.InstallDir, "MO2", "NymphLauncher.exe").Replace(@"\", @"/"), false, true, "Nymph Installer", true, Path.Combine(Instance.SettingsManager.InstallDir, "MO2").Replace(@"\", @"/"));
             AddExecutable(MO2Folder, string.Empty, Path.Combine(Instance.SettingsManager.StockGame, "skse64_loader.exe").Replace(@"\", @"/"), true, true, "SKSE", false, Instance.SettingsManager.StockGame.Replace(@"\", @"/"));
             AddExecutable(MO2Folder, string.Empty, Path.Combine(Instance.SettingsManager.StockGame, "SkyrimSE.exe").Replace(@"\", @"/"), true, true, "Skyrim Special Edition", false, Instance.SettingsManager.StockGame.Replace(@"\", @"/"));
             AddExecutable(MO2Folder, string.Empty, Path.Combine(Instance.SettingsManager.StockGame, "SkyrimSELauncher.exe").Replace(@"\", @"/"), true, true, "Skyrim Special Edition Launcher", false, Instance.SettingsManager.StockGame.Replace(@"\", @"/"));
@@ -2525,7 +2525,7 @@ ccafdsse001-dwesanctuary.esm";
                 case Strings.NolvusAscension:
                     Properties.Resources.splash_v5.Save(SplashPath);
                     break;
-                case Strings.NolvusAwakening:
+                default:
                     Properties.Resources.splash_v6.Save(SplashPath);
                     break;
             }            

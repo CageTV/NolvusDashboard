@@ -111,7 +111,7 @@ namespace Vcc.Nolvus.Dashboard
         {
             get
             {
-                return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NolvusDashboard.exe");
+                return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NymphInstaller.exe");
             }            
         }
 
@@ -449,7 +449,7 @@ namespace Vcc.Nolvus.Dashboard
             InitializeComponent();
             
             ServiceSingleton.RegisterService<IDashboard>(this);
-            ServiceSingleton.Logger.Log(string.Format("Nolvus Dashboard Installer v{0} loaded", ServiceSingleton.Dashboard.Version));
+            ServiceSingleton.Logger.Log(string.Format("Nymph Installer v{0} loaded", ServiceSingleton.Dashboard.Version));
 
             StStripLblInfo.Text = string.Empty;
             StStripLblAdditionalInfo.Text = string.Empty;
@@ -481,10 +481,9 @@ namespace Vcc.Nolvus.Dashboard
             TitleBarTextControl = TitleBarControl;
             TitleBarControl.OnSettingsClicked += TitleBarControl_OnSettingsClicked;                 
 
-            TitleBarControl.Title = "Nolvus Dashboard";
+            TitleBarControl.Title = "Nymph Installer";
             TitleBarControl.InfoCaption = string.Format("v{0} | Not logged", ServiceSingleton.Dashboard.Version);
 
-            LoadAccountImage("https://www.nolvus.net/assets/images/account/user-profile.png");                      
 
             ProgressBar.Value = 0;
             ProgressBar.Maximum = 100;

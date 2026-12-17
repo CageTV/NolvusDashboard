@@ -151,7 +151,7 @@
             this.LblStepText.Name = "LblStepText";
             this.LblStepText.Size = new System.Drawing.Size(807, 20);
             this.LblStepText.TabIndex = 14;
-            this.LblStepText.Text = "Delete Nolvus Instance";
+            this.LblStepText.Text = "Delete Nymphs Instance";
             this.LblStepText.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // label35

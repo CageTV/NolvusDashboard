@@ -404,7 +404,7 @@
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(293, 35);
             this.label4.TabIndex = 0;
-            this.label4.Text = "This new Nolvus version has some performance options";
+            this.label4.Text = "This new Nymphs version has some performance options";
             // 
             // panel6
             // 

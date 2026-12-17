@@ -62,7 +62,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v5
 
         private void LnkLblENB_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start("https://www.nolvus.net/guide/asc/enb");
+            Process.Start("https://nymphnerds.com/");
         }
     }
 }

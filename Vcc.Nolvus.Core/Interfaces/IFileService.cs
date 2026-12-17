@@ -12,6 +12,8 @@ namespace Vcc.Nolvus.Core.Interfaces
     public interface IFileService : INolvusService
     {
         Task DownloadFile(string UrlAddress, string Location, DownloadProgressChangedHandler OnProgress);
+        string GetManifestDownloadLink(string FileName, long Size);
+        List<string> GetManifestDownloadLinks(string FileName, long Size);
         Task ExtractFile(string File, string Output, ExtractProgressChangedHandler OnProgress);
         void CopyFiles(string SourcePath, string TargetPath, bool IncludeRoot);              
         void MoveFile(string SourceFilePath, string TargetFilePath);

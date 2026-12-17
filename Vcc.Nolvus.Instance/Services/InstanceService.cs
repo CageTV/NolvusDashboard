@@ -508,7 +508,15 @@ namespace Vcc.Nolvus.Instance.Services
 
                     if (PropToCompare == null)
                     {
-                        EnvValue = ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue(Key);
+                        if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.OptionExists(Key))
+                        {
+                            EnvValue = ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue(Key);
+                        }
+                        else
+                        {
+                            ServiceSingleton.Logger.Log(string.Format("Option {0} is not defined for this list, using an empty value.", Key));
+                            EnvValue = string.Empty;
+                        }
                     }
                     else
                     {

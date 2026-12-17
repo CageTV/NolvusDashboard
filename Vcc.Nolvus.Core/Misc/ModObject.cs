@@ -163,7 +163,7 @@ namespace Vcc.Nolvus.Core.Misc
                 if (NolvusMod == null)
                 {
                     Mo2Mod.Status = ModObjectStatus.CustomInstalled;
-                    Mo2Mod.StatusText = "Not from Nolvus";
+                    Mo2Mod.StatusText = "Not from Nymphs";
                 }
                 else
                 {
@@ -189,7 +189,7 @@ namespace Vcc.Nolvus.Core.Misc
             {
                 x.Status = ModObjectStatus.NotInstalled;
                 x.StatusText = "Not installed";
-                x.Category = "UNINSTALLED NOLVUS MODS";
+                x.Category = "UNINSTALLED NYMPHS MODS";
 
                 return x;
             })).ToList();

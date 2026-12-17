@@ -40,6 +40,8 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
             DrpDwnLstENB.DisplayMember = "Name";
             DrpDwnLstENB.DataSource = ENBs.GetAvailableENBsForV6();
 
+            DrpDwnLstENB.Enabled = ServiceSingleton.Instances.WorkingInstance.OptionsManager.OptionExists("AlternateENB");
+
             DrpDwnLstENB.SelectedIndex = 0;
 
             ServiceSingleton.Dashboard.Info("ENB Selection");
@@ -63,10 +65,22 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
         }
 
         private void DrpDwnLstENB_SelectedIndexChanged(object sender, EventArgs e)
-        {        
-            ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("AlternateENB").Value = DrpDwnLstENB.SelectedValue.ToString();
+        {
+            if (DrpDwnLstENB.SelectedValue == null)
+            {
+                return;
+            }
 
-            var ENB = ENBs.GetAvailableENBsForV6().Where(x => x.Code == DrpDwnLstENB.SelectedValue.ToString()).FirstOrDefault();
+            string Code = DrpDwnLstENB.SelectedValue.ToString();
+
+            ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("AlternateENB", Code);
+
+            var ENB = ENBs.GetAvailableENBsForV6().Where(x => x.Code == Code).FirstOrDefault();
+
+            if (ENB == null)
+            {
+                return;
+            }
 
             LblENBDesc.Text = ENB.Description;
 

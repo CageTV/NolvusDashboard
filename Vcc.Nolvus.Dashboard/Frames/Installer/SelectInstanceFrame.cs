@@ -72,12 +72,32 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
             NolvusListBox.Show();
         }
 
+        private Image LoadListImage(string Url)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(Url))
+                {
+                    return null;
+                }
+
+                var Image = ServiceSingleton.Lib.GetImageFromUrl(Url);
+
+                return Image == null ? null : ServiceSingleton.Lib.SetImageOpacity(Image, 0.50F);
+            }
+            catch (Exception ex)
+            {
+                ServiceSingleton.Logger.Log("Unable to load list image " + Url + " : " + ex.Message);
+                return null;
+            }
+        }
+
         private async Task LoadAvailableLists(IEnumerable<INolvusVersionDTO> Lists)
         {
             await Task.Run(() =>
             {
                 SetDataSource(Lists.Select(x => {
-                    x.ImageObject = ServiceSingleton.Lib.SetImageOpacity(ServiceSingleton.Lib.GetImageFromUrl(x.Image), 0.50F);
+                    x.ImageObject = LoadListImage(x.Image);
                     return x;
                 }).ToList());
             });
@@ -147,7 +167,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
         {
             try
             {
-                ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [Instance Auto Installer]");
+                ServiceSingleton.Dashboard.Title("Nymph Installer - [Instance Auto Installer]");
                 ServiceSingleton.Dashboard.Info("Instance Prerequisites");
 
                 BtnCancel.Visible = !Parameters.IsEmpty && Parameters["Cancel"] != null;
@@ -176,7 +196,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
 
             if (InstanceToInstall.Maintenance)
             {                
-                NolvusMessageBox.ShowMessage("Maintenance", string.Format("The nolvus instance {0} is under maintenance for the following reason : \n\n{1}\n\n Unable to install.", InstanceToInstall.Name, InstanceToInstall.MaintenanceReason), MessageBoxType.Error, 390, 470, Color.White);
+                NolvusMessageBox.ShowMessage("Maintenance", string.Format("The Nymph instance {0} is under maintenance for the following reason : \n\n{1}\n\n Unable to install.", InstanceToInstall.Name, InstanceToInstall.MaintenanceReason), MessageBoxType.Error, 390, 470, Color.White);
             }
             else
             {
@@ -184,7 +204,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
                 {
                     if (ServiceSingleton.Instances.InstanceExists(InstanceToInstall.Name))
                     {          
-                        if(NolvusMessageBox.ShowConfirmation("Confirmation", string.Format("The nolvus instance {0} already exists, Do you want to proceed anyway?", InstanceToInstall.Name)) == DialogResult.Yes)
+                        if(NolvusMessageBox.ShowConfirmation("Confirmation", string.Format("The Nymph instance {0} already exists, Do you want to proceed anyway?", InstanceToInstall.Name)) == DialogResult.Yes)
                         {
                             var TagSelection = NolvusInstanceTag.EnterTag("Instance Tag");
 

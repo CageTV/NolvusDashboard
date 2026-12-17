@@ -385,7 +385,7 @@ namespace Vcc.Nolvus.Package.Services
         {
             await SemaphoreSlimBeforeDownload.WaitAsync();
 
-            if (!NexusApi.ApiManager.AccountInfo.IsPremium)
+            if (NexusApi.ApiManager.AccountInfo == null || !NexusApi.ApiManager.AccountInfo.IsPremium)
             {
                 await Mod.RequestManualNexusDownloadLink(Settings.Browser);
             }
@@ -518,7 +518,7 @@ namespace Vcc.Nolvus.Package.Services
                             StatusText = "OK"
                         };
 
-                        Progress("Loading mods from nolvus package", System.Convert.ToInt16(Math.Round(((double)++Counter / InstallList.Count * 100))));
+                        Progress("Loading mods from Nymphs package", System.Convert.ToInt16(Math.Round(((double)++Counter / InstallList.Count * 100))));
 
                         return Mod;
 

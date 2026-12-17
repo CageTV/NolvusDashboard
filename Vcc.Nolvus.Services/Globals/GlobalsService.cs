@@ -59,11 +59,17 @@ namespace Vcc.Nolvus.Services.Globals
             public int dmPanningHeight;
         }
 
-        public const string NolvusSection = "Nolvus";
+        public const string NolvusSection = "Nymph";
         public const string UserName = "UserName";
         public const string Password = "Password";
         public const string Version = "Version";
-        public const string NolvusApi = "https://www.nolvus.net/rest/";               
+        public const string SiteUrlKey = "SiteUrl";
+        public const string ApiUrlKey = "ApiUrl";
+        public const string TokenKey = "Token";
+        public const string SiteEmailKey = "SiteEmail";
+        public const string SitePasswordKey = "SitePassword";
+        public const string SiteSessionKey = "SiteSession";
+        public const string DefaultSiteUrl = "https://nymphnerds.com/";
         public const string NexusSection = "Nexus";
         public const string ApiKey = "ApiKey";
         public const string UserAgent = "UserAgent";
@@ -78,7 +84,35 @@ namespace Vcc.Nolvus.Services.Globals
         {
             get
             {
-                return ServiceSingleton.Settings.GetIniValue(NolvusSection, Version);
+                try
+                {
+                    var Value = ServiceSingleton.Settings.GetIniValue(NolvusSection, Version);
+                    return string.IsNullOrWhiteSpace(Value) ? "v1" : Value;
+                }
+                catch
+                {
+                    return "v1";
+                }
+            }
+        }
+
+        public string SiteUrl
+        {
+            get
+            {
+                try
+                {
+                    var Value = ServiceSingleton.Settings.GetIniValue(NolvusSection, SiteUrlKey);
+                    if (!string.IsNullOrWhiteSpace(Value))
+                    {
+                        return Value.TrimEnd('/') + "/";
+                    }
+                }
+                catch
+                {
+                }
+
+                return DefaultSiteUrl;
             }
         }
 
@@ -86,7 +120,120 @@ namespace Vcc.Nolvus.Services.Globals
         {
             get
             {
-                return NolvusApi;
+                try
+                {
+                    var Value = ServiceSingleton.Settings.GetIniValue(NolvusSection, ApiUrlKey);
+                    if (!string.IsNullOrWhiteSpace(Value))
+                    {
+                        return Value.TrimEnd('/') + "/";
+                    }
+                }
+                catch
+                {
+                }
+
+                return SiteUrl;
+            }
+        }
+
+        public string InstallerToken
+        {
+            get
+            {
+                try
+                {
+                    var Token = ServiceSingleton.Settings.GetIniValue(NolvusSection, TokenKey);
+
+                    if (string.IsNullOrWhiteSpace(Token))
+                    {
+                        return string.Empty;
+                    }
+
+                    return ServiceSingleton.Lib.DecryptString(Token.Trim());
+                }
+                catch
+                {
+                    return string.Empty;
+                }
+            }
+            set
+            {
+                string Stored = string.IsNullOrWhiteSpace(value) ? string.Empty : ServiceSingleton.Lib.EncryptString(value.Trim());
+                ServiceSingleton.Settings.StoreIniValue(NolvusSection, TokenKey, Stored);
+            }
+        }
+
+        public string SiteEmail
+        {
+            get
+            {
+                try
+                {
+                    string Email = ServiceSingleton.Settings.GetIniValue(NolvusSection, SiteEmailKey);
+                    return string.IsNullOrWhiteSpace(Email) ? string.Empty : Email.Trim();
+                }
+                catch
+                {
+                    return string.Empty;
+                }
+            }
+            set
+            {
+                ServiceSingleton.Settings.StoreIniValue(NolvusSection, SiteEmailKey, string.IsNullOrWhiteSpace(value) ? string.Empty : value.Trim());
+            }
+        }
+
+        public string SitePassword
+        {
+            get
+            {
+                try
+                {
+                    string Password = ServiceSingleton.Settings.GetIniValue(NolvusSection, SitePasswordKey);
+
+                    if (string.IsNullOrWhiteSpace(Password))
+                    {
+                        return string.Empty;
+                    }
+
+                    return ServiceSingleton.Lib.DecryptString(Password.Trim());
+                }
+                catch
+                {
+                    return string.Empty;
+                }
+            }
+            set
+            {
+                string Stored = string.IsNullOrWhiteSpace(value) ? string.Empty : ServiceSingleton.Lib.EncryptString(value);
+                ServiceSingleton.Settings.StoreIniValue(NolvusSection, SitePasswordKey, Stored);
+            }
+        }
+
+        public string SiteSession
+        {
+            get
+            {
+                try
+                {
+                    string Session = ServiceSingleton.Settings.GetIniValue(NolvusSection, SiteSessionKey);
+
+                    if (string.IsNullOrWhiteSpace(Session))
+                    {
+                        return string.Empty;
+                    }
+
+                    return ServiceSingleton.Lib.DecryptString(Session.Trim());
+                }
+                catch
+                {
+                    return string.Empty;
+                }
+            }
+            set
+            {
+                string Stored = string.IsNullOrWhiteSpace(value) ? string.Empty : ServiceSingleton.Lib.EncryptString(value);
+                ServiceSingleton.Settings.StoreIniValue(NolvusSection, SiteSessionKey, Stored);
             }
         }
 

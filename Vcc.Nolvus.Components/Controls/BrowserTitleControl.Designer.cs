@@ -41,7 +41,7 @@
             this.LblTitle.Name = "LblTitle";
             this.LblTitle.Size = new System.Drawing.Size(565, 36);
             this.LblTitle.TabIndex = 0;
-            this.LblTitle.Text = "Nolvus Dashboard";
+            this.LblTitle.Text = "Nymph Installer";
             this.LblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // BrowserTitleControl

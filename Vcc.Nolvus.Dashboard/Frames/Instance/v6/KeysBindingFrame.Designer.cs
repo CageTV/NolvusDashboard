@@ -266,7 +266,7 @@
             this.label12.Name = "label12";
             this.label12.Size = new System.Drawing.Size(245, 13);
             this.label12.TabIndex = 30;
-            this.label12.Text = "Toggle Compass - Nolvus Settings ini file  (In MO2)";
+            this.label12.Text = "Toggle Compass - Nymphs Settings ini file  (In MO2)";
             // 
             // label13
             // 
@@ -286,7 +286,7 @@
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(324, 13);
             this.label10.TabIndex = 28;
-            this.label10.Text = "Stances - Dynamic Animation Sets - Nolvus Settings ini file (in MO2)";
+            this.label10.Text = "Stances - Dynamic Animation Sets - Nymphs Settings ini file (in MO2)";
             // 
             // label11
             // 
@@ -306,7 +306,7 @@
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(203, 13);
             this.label8.TabIndex = 26;
-            this.label8.Text = "Wheeler - Nolvus Settings ini file (In MO2)";
+            this.label8.Text = "Wheeler - Nymphs Settings ini file (In MO2)";
             // 
             // label9
             // 
@@ -347,7 +347,7 @@
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(229, 13);
             this.label4.TabIndex = 22;
-            this.label4.Text = "TK Dodge RE - Nolvus Settings ini file (in MO2)";
+            this.label4.Text = "TK Dodge RE - Nymphs Settings ini file (in MO2)";
             // 
             // label5
             // 

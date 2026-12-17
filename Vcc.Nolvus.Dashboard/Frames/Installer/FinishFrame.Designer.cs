@@ -95,7 +95,7 @@
             this.LblGuide.Name = "LblGuide";
             this.LblGuide.Size = new System.Drawing.Size(547, 13);
             this.LblGuide.TabIndex = 9;
-            this.LblGuide.Text = "We highly recommend to read the user guide to get the full potential of Nolvus an" +
+            this.LblGuide.Text = "We highly recommend to read the user guide to get the full potential of Nymphs an" +
     "d to avoid issues and headaches.";
             // 
             // BtnPatreon

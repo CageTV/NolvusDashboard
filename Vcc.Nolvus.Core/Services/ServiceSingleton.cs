@@ -112,6 +112,14 @@ namespace Vcc.Nolvus.Core.Services
             }
         }
 
+        public static INymphAuthService NymphAuth
+        {
+            get
+            {
+                return ServiceSingleton.GetService<INymphAuthService>();
+            }
+        }
+
         public static ISoftwareProvider SoftwareProvider
         {
             get

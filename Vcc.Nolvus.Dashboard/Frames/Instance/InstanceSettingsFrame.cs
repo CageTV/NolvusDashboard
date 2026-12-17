@@ -132,7 +132,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Instance
 
         private int AntiAliasingIndex(List<string> AntiAliasing)
         {
-            var Index = AntiAliasing.FindIndex(x => x == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AntiAliasing"));
+            var Index = AntiAliasing.FindIndex(x => x == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AntiAliasing", string.Empty));
             return Index == -1 ? 0 : Index;            
         }
 
@@ -230,7 +230,9 @@ namespace Vcc.Nolvus.Dashboard.Frames.Instance
 
                 this.TglBtnDownScale.ToggleState = ToggleButtonState.Inactive;
 
-                if (Instance.OptionsManager.GetOptionValue("DownScaling") == "TRUE")
+                TglBtnDownScale.Enabled = Instance.OptionsManager.OptionExists("DownScaling");
+
+                if (Instance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE")
                 {
                     this.TglBtnDownScale.ToggleState = ToggleButtonState.Active;
                     DrpDwnLstDownRes.Enabled = this.TglBtnDownScale.ToggleState == ToggleButtonState.Active;
@@ -258,7 +260,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Instance
 
                 OptionsGrid.ExpandAllGroup();
 
-                TglBtnDownScale.Enabled = Instance.OptionsManager.GetOptionValue("AntiAliasing") != "DLAA" && Instance.OptionsManager.GetOptionValue("AntiAliasing") != "FSR" && Instance.OptionsManager.GetOptionValue("AntiAliasing") != "DLSS" && Instance.OptionsManager.GetOptionValue("FrameGeneration") != "TRUE" && Instance.OptionsManager.GetOptionValue("NR") != "TRUE";
+                TglBtnDownScale.Enabled = TglBtnDownScale.Enabled && Instance.OptionsManager.GetOptionValue("AntiAliasing", string.Empty) != "DLAA" && Instance.OptionsManager.GetOptionValue("AntiAliasing", string.Empty) != "FSR" && Instance.OptionsManager.GetOptionValue("AntiAliasing", string.Empty) != "DLSS" && Instance.OptionsManager.GetOptionValue("FrameGeneration", "FALSE") != "TRUE" && Instance.OptionsManager.GetOptionValue("NR", "FALSE") != "TRUE";
 
                 if (!TglBtnDownScale.Enabled)
                 {
@@ -393,11 +395,11 @@ namespace Vcc.Nolvus.Dashboard.Frames.Instance
 
                 if (TglBtnDownScale.ToggleState == ToggleButtonState.Active)
                 {
-                    Instance.OptionsManager.SetOptionValue("DownScaling", "TRUE");
+                    Instance.OptionsManager.TrySetOptionValue("DownScaling", "TRUE");
                 }
                 else
                 {
-                    Instance.OptionsManager.SetOptionValue("DownScaling", "FALSE");
+                    Instance.OptionsManager.TrySetOptionValue("DownScaling", "FALSE");
                 }
 
                 Instance.SettingsManager.DownWidth = Reso[0];
@@ -424,7 +426,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Instance
 
                         if (Line.Contains("Resolution") && Line.Substring(0, 1) != "# " && !FoundResolution)
                         {
-                            if (Instance.OptionsManager.GetOptionValue("DownScaling") == "TRUE")
+                            if (Instance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE")
                             {
                                 _Line = "Resolution" + "=" + Instance.SettingsManager.DownScaledResolution;
                             }
@@ -437,7 +439,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Instance
                         }
                         else if (Line.Contains("BorderlessUpscale") && Line.Substring(0, 1) != "# " && !FoundUpscale)
                         {
-                            if (Instance.OptionsManager.GetOptionValue("DownScaling") == "TRUE")
+                            if (Instance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE")
                             {
                                 _Line = "BorderlessUpscale" + "=true";
                             }
@@ -526,7 +528,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Instance
         {
             var Instance = ServiceSingleton.Instances.WorkingInstance;
 
-            if (Instance.Name == Strings.NolvusAwakening)
+            if (Instance.Name != Strings.NolvusAscension)
             {
                 await ServiceSingleton.Dashboard.LoadFrameAsync<OptionsManagerFrame>();
             }

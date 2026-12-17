@@ -94,7 +94,7 @@ namespace Vcc.Nolvus.Dashboard.Controls
             {
                 PicInstanceImage.Image = Properties.Resources.Nolvus_V5;
             }       
-            else if ( _Instance.Name == Strings.NolvusAwakening)
+            else
             {
                 PicInstanceImage.Image = Properties.Resources.Nolvus_V6;
             }
@@ -239,7 +239,7 @@ namespace Vcc.Nolvus.Dashboard.Controls
                     ServiceSingleton.Dashboard.LoadFrame<Vcc.Nolvus.Dashboard.Frames.Instance.v5.KeysBindingFrame>();
                     break;
 
-                case Strings.NolvusAwakening:
+                default:
                     ServiceSingleton.Dashboard.LoadFrame<Vcc.Nolvus.Dashboard.Frames.Instance.v6.KeysBindingFrame>();
                     break;
             }
@@ -256,18 +256,20 @@ namespace Vcc.Nolvus.Dashboard.Controls
             {
                 IShellLink Link = (IShellLink)new ShellLink();
 
-                Link.SetDescription(string.Format("Desktop shortcut for your {0} instance.", _Instance.Name));
+                string ShortcutName = _Instance.Tag == string.Empty ? _Instance.Name : string.Format("{0} - {1}", _Instance.Name, _Instance.Tag);
+
+                Link.SetDescription(string.Format("Desktop shortcut for your {0} instance.", _Instance.FullName));
                 Link.SetPath(Path.Combine(_Instance.SettingsManager.InstallDir, "MO2", "ModOrganizer.exe"));
 
-                var IconPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "nolvus-ico.ico");
+                var IconPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "nymphs-ico.ico");
 
                 Link.SetIconLocation(IconPath, 0);
 
                 IPersistFile File = (IPersistFile)Link;
                 string DesktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                File.Save(Path.Combine(DesktopPath, _Instance.Name + ".lnk"), false);
+                File.Save(Path.Combine(DesktopPath, ShortcutName + ".lnk"), false);
 
-                NolvusMessageBox.ShowMessage("Desktop shortcut", string.Format("Your {0} shortcut has been added to your desktop.", _Instance.Name), MessageBoxType.Info);
+                NolvusMessageBox.ShowMessage("Desktop shortcut", string.Format("Your {0} shortcut has been added to your desktop.", ShortcutName), MessageBoxType.Info);
             }
             catch(Exception ex)
             {
@@ -277,16 +279,7 @@ namespace Vcc.Nolvus.Dashboard.Controls
 
         private void BrItmManual_Click(object sender, EventArgs e)
         {
-            switch (_Instance.Name)
-            {
-                case Strings.NolvusAscension:
-                    System.Diagnostics.Process.Start("https://www.nolvus.net/guide/asc/appendix/player-guide");
-                    break;
-
-                case Strings.NolvusAwakening:
-                    System.Diagnostics.Process.Start("https://www.nolvus.net/guide/awake/appendix/player-guide");
-                    break;
-            }
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private async void BrItmENBManager_Click(object sender, EventArgs e)
@@ -299,7 +292,7 @@ namespace Vcc.Nolvus.Dashboard.Controls
                         NolvusMessageBox.ShowMessage("ENB Manager", string.Format("This feature is not available for {0}.", _Instance.Name), MessageBoxType.Info);
                         break;
 
-                    case Strings.NolvusAwakening:
+                    default:
                         ServiceSingleton.Instances.WorkingInstance = _Instance;
                         await ServiceSingleton.Dashboard.LoadFrameAsync<PackageFrame>(new FrameParameters(new FrameParameter() { Key = "Mode", Value = InstanceMode.ENB }));
                         break;
@@ -321,9 +314,9 @@ namespace Vcc.Nolvus.Dashboard.Controls
                         NolvusMessageBox.ShowMessage("Options Manager", string.Format("This feature is not available for {0}.", _Instance.Name), MessageBoxType.Info);
                         break;
 
-                    case Strings.NolvusAwakening:
+                    default:
                         ServiceSingleton.Instances.WorkingInstance = _Instance;     
-                             await ServiceSingleton.Dashboard.LoadFrameAsync<PackageFrame>(new FrameParameters(new FrameParameter() { Key = "Mode", Value = InstanceMode.Options }));
+                        await ServiceSingleton.Dashboard.LoadFrameAsync<PackageFrame>(new FrameParameters(new FrameParameter() { Key = "Mode", Value = InstanceMode.Options }));
                         break;
                 }
             }
@@ -343,7 +336,7 @@ namespace Vcc.Nolvus.Dashboard.Controls
                         NolvusMessageBox.ShowMessage("Variant Manager", string.Format("This feature is not available for {0}.", _Instance.Name), MessageBoxType.Info);
                         break;
 
-                    case Strings.NolvusAwakening:
+                    default:
                         ServiceSingleton.Instances.WorkingInstance = _Instance;
                         await ServiceSingleton.Dashboard.LoadFrameAsync<PackageFrame>(new FrameParameters(new FrameParameter() { Key = "Mode", Value = InstanceMode.Variant }));
                         break;
@@ -365,7 +358,7 @@ namespace Vcc.Nolvus.Dashboard.Controls
                         NolvusMessageBox.ShowMessage("Remap Instance", string.Format("This feature is not available for {0}.", _Instance.Name), MessageBoxType.Info);
                         break;
 
-                    case Strings.NolvusAwakening:
+                    default:
                         ServiceSingleton.Instances.WorkingInstance = _Instance;
                         ServiceSingleton.Dashboard.LoadFrame<RemapInstanceFrame>();
                         break;

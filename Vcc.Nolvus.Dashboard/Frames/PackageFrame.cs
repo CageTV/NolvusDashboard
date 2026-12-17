@@ -52,7 +52,7 @@ namespace Vcc.Nolvus.Dashboard.Frames
                     ServiceSingleton.Dashboard.NoStatus();
                     ServiceSingleton.Dashboard.ProgressCompleted();
 
-                    var Message = string.Format("To install {0} - v {1}, you need the latest Dashboard version {2}.\n\nClose the Dashboard and restart it.\n\nIf the dashboard didn't auto update, please ask for support in the Nolvus discord.", Instance.Name, Packages.Last().Version, Package.InstallerVersion);
+                    var Message = string.Format("To install {0} - v {1}, you need the latest Dashboard version {2}.\n\nClose the Dashboard and restart it.\n\nIf the dashboard didn't auto update, please ask for support on the Nymph Nerds Discord.", Instance.Name, Packages.Last().Version, Package.InstallerVersion);
 
                     ServiceSingleton.Logger.Log(string.Format("Dashboard Version Error ==> {0}", Message));
 
@@ -84,7 +84,7 @@ namespace Vcc.Nolvus.Dashboard.Frames
                 ServiceSingleton.Dashboard.NoStatus();
                 ServiceSingleton.Dashboard.ProgressCompleted();
 
-                var Message = string.Format("To install {0} - v {1}, you need the latest Dashboard version {2}.\n\nClose the Dashboard and restart it.\n\nIf the dashboard didn't auto update, please ask for support in the Nolvus discord.", Instance.Name, Instance.Version, Package.InstallerVersion);
+                var Message = string.Format("To install {0} - v {1}, you need the latest Dashboard version {2}.\n\nClose the Dashboard and restart it.\n\nIf the dashboard didn't auto update, please ask for support on the Nymph Nerds Discord.", Instance.Name, Instance.Version, Package.InstallerVersion);
 
                 ServiceSingleton.Logger.Log(string.Format("Dashboard Version Error ==> {0}", Message));
 

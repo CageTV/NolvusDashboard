@@ -433,9 +433,9 @@ namespace Vcc.Nolvus.Dashboard.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
-        internal static byte[] NolvusLauncher {
+        internal static byte[] NymphLauncher {
             get {
-                object obj = ResourceManager.GetObject("NolvusLauncher", resourceCulture);
+                object obj = ResourceManager.GetObject("NymphLauncher", resourceCulture);
                 return ((byte[])(obj));
             }
         }

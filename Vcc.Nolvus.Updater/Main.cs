@@ -16,6 +16,8 @@ using Vcc.Nolvus.Core.Events;
 using Vcc.Nolvus.Core.Services;
 using Vcc.Nolvus.Services.Files;
 using Vcc.Nolvus.Services.Globals;
+using Vcc.Nolvus.Services.Lib;
+using Vcc.Nolvus.Services.Settings;
 
 namespace Vcc.Nolvus.Updater
 {    
@@ -37,7 +39,7 @@ namespace Vcc.Nolvus.Updater
         {
             try
             {
-                ApiManager.Init("https://www.nolvus.net/rest/", "v1", string.Empty, string.Empty);
+                ApiManager.Init(ServiceSingleton.Globals.ApiUrl, ServiceSingleton.Globals.ApiVersion);
             }
             catch (Exception e)
             {
@@ -98,7 +100,7 @@ namespace Vcc.Nolvus.Updater
 
         private string GetDashboardVersion()
         {
-            return ServiceSingleton.Globals.GetVersion(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NolvusDashBoard.exe"));            
+            return ServiceSingleton.Globals.GetVersion(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NymphInstaller.exe"));            
         }
 
         private bool IsNewerVersion(string v1, string v2)
@@ -144,7 +146,7 @@ namespace Vcc.Nolvus.Updater
 
         private void StopDashBoard()
         {
-            Process[] DashBoardProcesses = Process.GetProcessesByName("NolvusDashBoard");
+            Process[] DashBoardProcesses = Process.GetProcessesByName("NymphInstaller");
 
             if (DashBoardProcesses.Length > 0)
             {
@@ -157,14 +159,14 @@ namespace Vcc.Nolvus.Updater
 
         private void StartDashBoard()
         {
-            Process[] DashBoardProcesses = Process.GetProcessesByName("NolvusDashBoard");
+            Process[] DashBoardProcesses = Process.GetProcessesByName("NymphInstaller");
 
             if (DashBoardProcesses.Length == 0)
             {
                 Process Dashboard = new Process();
 
                 Dashboard.StartInfo.WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory;
-                Dashboard.StartInfo.FileName = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NolvusDashboard.exe");
+                Dashboard.StartInfo.FileName = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NymphInstaller.exe");
                 Dashboard.Start();
             }
         }
@@ -199,7 +201,7 @@ namespace Vcc.Nolvus.Updater
 
         private bool IsDashBoardInstalled()
         {
-            return File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NolvusDashBoard.exe"));
+            return File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NymphInstaller.exe"));
         }
 
         public void SetProgress(int Value)
@@ -228,7 +230,7 @@ namespace Vcc.Nolvus.Updater
 
         private void Downloading(object sender, DownloadProgress e)
         {
-            this.SetInfo("Downloading latest Nolvus Dashboard (" + e.ProgressPercentage + "%)...");
+            this.SetInfo("Downloading latest Nymph Installer (" + e.ProgressPercentage + "%)...");
             this.SetProgress(e.ProgressPercentage);
         }
 
@@ -243,6 +245,8 @@ namespace Vcc.Nolvus.Updater
             InitializeComponent();
             
             ServiceSingleton.RegisterService<IGlobalsService>(new GlobalsService());
+            ServiceSingleton.RegisterService<ISettingsService>(new SettingsService());
+            ServiceSingleton.RegisterService<ILibService>(new LibService());
 
             SkinManager.SetVisualStyle(this, "Office2016Black");
             this.Style.TitleBar.MaximizeButtonHoverBackColor = Color.DarkOrange;
@@ -261,7 +265,7 @@ namespace Vcc.Nolvus.Updater
 
             MessageBar = new MessageBar();
             MessageBar.Width = 3000;
-            MessageBar.Title = "Nolvus Dashboard Updater";
+            MessageBar.Title = "Nymph Installer Updater";
 
             this.TitleBarTextControl = MessageBar;
 
@@ -269,27 +273,27 @@ namespace Vcc.Nolvus.Updater
 
             if (BaseFolder == WindowsDownloadFolder || BaseFolder.Contains(WindowsDownloadFolder))
             {
-                SetError("Nolvus Dashboard can not be installed inside Windows download folder, please copy the updater.exe into an other folder");
+                SetError("Nymph Installer can not be installed inside Windows download folder, please copy the updater.exe into an other folder");
                 ShowButton(true);
             }
             else if (BaseFolder == WindowsDesktopFolder || BaseFolder.Contains(WindowsDesktopFolder))
             {
-                SetError("Nolvus Dashboard can not be installed on your desktop, please copy the updater.exe into an other folder.");
+                SetError("Nymph Installer can not be installed on your desktop, please copy the updater.exe into an other folder.");
                 ShowButton(true);
             }
             else if (BaseFolder == WindowsProgramFilesX86Folder || BaseFolder.Contains(WindowsProgramFilesX86Folder))
             {
-                SetError("Nolvus Dashboard can not be installed on your Program Files folder, please copy the updater.exe into an other folder.");
+                SetError("Nymph Installer can not be installed on your Program Files folder, please copy the updater.exe into an other folder.");
                 ShowButton(true);
             }
             else if (BaseFolder == WindowsMyDocumentFolder || BaseFolder.Contains(WindowsMyDocumentFolder))
             {
-                SetError("Nolvus Dashboard can not be installed on your My Document folder, please copy the updater.exe into an other folder.");
+                SetError("Nymph Installer can not be installed on your My Document folder, please copy the updater.exe into an other folder.");
                 ShowButton(true);
             }
             else if (new DirectoryInfo(BaseFolder).Parent == null)
             {
-                SetError("Nolvus Dashboard can not be installed on a root drive, please copy the updater.exe into an other folder.");
+                SetError("Nymph Installer can not be installed on a root drive, please copy the updater.exe into an other folder.");
                 ShowButton(true);
             }
             else
@@ -311,7 +315,7 @@ namespace Vcc.Nolvus.Updater
                         {
                             SetProgress(0);
 
-                            Process[] DashBoardProcesses = Process.GetProcessesByName("NolvusDashBoard");
+                            Process[] DashBoardProcesses = Process.GetProcessesByName("NymphInstaller");
 
                             if (DashBoardProcesses.Length != 0)
                             {
@@ -322,7 +326,7 @@ namespace Vcc.Nolvus.Updater
                                 }
                                 else
                                 {
-                                    SetError("Your Nolvus Dashboard is already running! Close it first.");
+                                    SetError("Your Nymph Installer is already running! Close it first.");
                                 }
                             }
                             else
@@ -333,7 +337,7 @@ namespace Vcc.Nolvus.Updater
                         else
                         {
                             SetProgress(0);
-                            SetInfo("Your Nolvus Dashboard is up to date.");
+                            SetInfo("Your Nymph Installer is up to date.");
                             ShowButton(true);
                         }
                     }
@@ -400,7 +404,7 @@ namespace Vcc.Nolvus.Updater
                         await FileService.DownloadFile(await ApiManager.Service.Installer.GetLatestInstallerLink(), FileName, Downloading);                        
                         await ExtractFiles(FileName, AppDomain.CurrentDomain.BaseDirectory);
 
-                        SetInfo("Your Nolvus Dashboard has been installed.");
+                        SetInfo("Your Nymph Installer has been installed.");
 
                         ShowButton(true);
                     }

@@ -48,7 +48,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Instance.v6
 
         private void BtnFullGuide_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/guide/awake/appendix/player-guide/keybinds/keyboard");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private void LnkLblFullGuide_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -58,7 +58,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Instance.v6
 
         private void LnkLblFullGuide_LinkClicked_1(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/guide/awake/appendix/player-guide/keybinds/keyboard");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
     }
 }

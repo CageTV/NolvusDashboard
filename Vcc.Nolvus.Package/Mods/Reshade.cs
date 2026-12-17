@@ -279,15 +279,15 @@ WindowRounding=0.000000";
 
                         string ReshadePreset = "Nolvus Reshade.ini";
 
-                        if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AlternateENB") == "BJREG")
+                        if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AlternateENB", string.Empty) == "BJREG")
                         {
                             ReshadePreset = "Bjorn Reshade.ini";
                         }
-                        else if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AlternateENB") == "BJAGE" || ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AlternateENB") == "BJWOL")
+                        else if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AlternateENB", string.Empty) == "BJAGE" || ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AlternateENB", string.Empty) == "BJWOL")
                         {
                             ReshadePreset = "Bjorn Dark Ages.ini";
                         }                        
-                        if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AlternateENB") == "KAUZ")
+                        if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AlternateENB", string.Empty) == "KAUZ")
                         {
                             ReshadePreset = string.Empty;
                         }

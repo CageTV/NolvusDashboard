@@ -68,7 +68,7 @@ namespace Vcc.Nolvus.Dashboard.Frames
             LblError.Text = Message;
             LblTrace.Text = Trace;
             BtnRetry.Visible = Retry;
-            ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [Error]");
+            ServiceSingleton.Dashboard.Title("Nymph Installer - [Error]");
             ServiceSingleton.Dashboard.Info("Error");
         }                 
                      
@@ -79,7 +79,7 @@ namespace Vcc.Nolvus.Dashboard.Frames
 
         private void BtnHelp_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/appendix/installer/faq");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
     }
 }

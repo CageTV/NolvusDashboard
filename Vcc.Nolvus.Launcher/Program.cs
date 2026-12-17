@@ -26,7 +26,7 @@ namespace Vcc.Nolvus.Launcher
             }
             else
             {
-                Console.WriteLine("Nolvus can only be launched through Mod Organizer 2. Execute NolvusDashboard.exe, click on play. When Mod Organizer 2 has started, be sure Nolvus is selected in the right drop down list and click on Run.");
+                Console.WriteLine("Nymph Installer can only be launched through Mod Organizer 2. Execute NymphInstaller.exe, click on play. When Mod Organizer 2 has started, be sure Nymph Installer is selected in the right drop down list and click on Run.");
             }
             
         }

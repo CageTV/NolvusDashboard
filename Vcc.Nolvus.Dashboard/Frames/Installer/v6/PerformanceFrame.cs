@@ -92,9 +92,16 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         }
 
+        private static int DataSourceCount(object DataSource)
+        {
+            var Collection = DataSource as System.Collections.ICollection;
+
+            return Collection == null ? 0 : Collection.Count;
+        }
+
         private int RatioIndex(IEnumerable<INolvusOptionChoiceDTO> Ratios)
         {
-            var Index = Ratios.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Ratio"));
+            var Index = Ratios.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Ratio", string.Empty));
 
             return Index == -1 ? 0 : Index;
         }
@@ -128,13 +135,13 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private int AntiAliasingIndex(IEnumerable<INolvusOptionChoiceDTO> AntiAliasing)
         {
-            var Index = AntiAliasing.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AntiAliasing"));
+            var Index = AntiAliasing.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AntiAliasing", string.Empty));
             return Index == -1 ? 0 : Index;
         }
 
         private int LODsIndex(IEnumerable<INolvusOptionChoiceDTO> LODs)
         {
-            var Index = LODs.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("LODs"));
+            var Index = LODs.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("LODs", string.Empty));
             return Index == -1 ? 0 : Index;
         }
 
@@ -142,7 +149,27 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
         {
             var Instance = ServiceSingleton.Instances.WorkingInstance;
 
+            if (!Instance.OptionsManager.OptionExists("LODs"))
+            {
+                DrpDwnLstLODs.Enabled = false;
+                var NoLODs = new List<string>();
+                NoLODs.Add("Not used");
+                DrpDwnLstLODs.DataSource = NoLODs;
+                DrpDwnLstLODs.SelectedIndex = 0;
+                return;
+            }
+
             var LODs = await ApiManager.Service.Installer.GetOptionChoices("LODs", Instance.SettingsManager.Variant, Instance.Id);
+
+            if (LODs == null || !LODs.Any())
+            {
+                DrpDwnLstLODs.Enabled = false;
+                var NoLODs = new List<string>();
+                NoLODs.Add("Not used");
+                DrpDwnLstLODs.DataSource = NoLODs;
+                DrpDwnLstLODs.SelectedIndex = 0;
+                return;
+            }
 
             DrpDwnLstLODs.DataSource = null;
             DrpDwnLstLODs.DataSource = LODs;
@@ -165,13 +192,35 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
                 #region Resolution                
 
-                var Ratios = await ApiManager.Service.Installer.GetOptionChoices("Ratio", Instance.SettingsManager.Variant, Instance.Id);
+                if (Instance.OptionsManager.OptionExists("Ratio"))
+                {
+                    var Ratios = await ApiManager.Service.Installer.GetOptionChoices("Ratio", Instance.SettingsManager.Variant, Instance.Id);
 
-                DrpDwnLstRatios.DataSource = Ratios;
-                DrpDwnLstRatios.DisplayMember = "Value";
-                DrpDwnLstRatios.ValueMember = "Id";
+                    if (Ratios != null && Ratios.Any())
+                    {
+                        DrpDwnLstRatios.DataSource = Ratios;
+                        DrpDwnLstRatios.DisplayMember = "Value";
+                        DrpDwnLstRatios.ValueMember = "Id";
 
-                DrpDwnLstRatios.SelectedIndex = RatioIndex(Ratios);
+                        DrpDwnLstRatios.SelectedIndex = RatioIndex(Ratios);
+                    }
+                    else
+                    {
+                        DrpDwnLstRatios.Enabled = false;
+                        var NoRatios = new List<string>();
+                        NoRatios.Add("Not used");
+                        DrpDwnLstRatios.DataSource = NoRatios;
+                        DrpDwnLstRatios.SelectedIndex = 0;
+                    }
+                }
+                else
+                {
+                    DrpDwnLstRatios.Enabled = false;
+                    var NoRatios = new List<string>();
+                    NoRatios.Add("Not used");
+                    DrpDwnLstRatios.DataSource = NoRatios;
+                    DrpDwnLstRatios.SelectedIndex = 0;
+                }
 
                 Instance.SettingsManager.Height = Screen.PrimaryScreen.Bounds.Height.ToString();
                 Instance.SettingsManager.Width = Screen.PrimaryScreen.Bounds.Width.ToString();
@@ -186,9 +235,10 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
                 DrpDwnLstDownscalingScreenRes.SelectedIndex = DownscalingResolutionIndex(ServiceSingleton.Globals.WindowsResolutions);
 
+                TglBtnDownScale.Enabled = Instance.OptionsManager.OptionExists("DownScaling");
                 TglBtnDownScale.ToggleState = ToggleButtonState.Inactive;
 
-                if (Instance.OptionsManager.GetOptionValue("DownScaling") == "TRUE")
+                if (Instance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE")
                 {
                     TglBtnDownScale.ToggleState = ToggleButtonState.Active;
                 }
@@ -204,13 +254,35 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
                 DrpDwnLstIni.DataSource = IniSettings;
                 DrpDwnLstIni.SelectedIndex = System.Convert.ToInt16(Instance.SettingsManager.IniSettings);
 
-                var AAs = await ApiManager.Service.Installer.GetOptionChoices("Antialiasing", Instance.SettingsManager.Variant, Instance.Id);
+                if (Instance.OptionsManager.OptionExists("AntiAliasing"))
+                {
+                    var AAs = await ApiManager.Service.Installer.GetOptionChoices("Antialiasing", Instance.SettingsManager.Variant, Instance.Id);
 
-                DrpDwnLstAntiAliasing.DataSource = AAs;
-                DrpDwnLstAntiAliasing.DisplayMember = "Value";
-                DrpDwnLstAntiAliasing.ValueMember = "Id";
-                
-                DrpDwnLstAntiAliasing.SelectedIndex = AntiAliasingIndex(AAs);                
+                    if (AAs != null && AAs.Any())
+                    {
+                        DrpDwnLstAntiAliasing.DataSource = AAs;
+                        DrpDwnLstAntiAliasing.DisplayMember = "Value";
+                        DrpDwnLstAntiAliasing.ValueMember = "Id";
+
+                        DrpDwnLstAntiAliasing.SelectedIndex = AntiAliasingIndex(AAs);
+                    }
+                    else
+                    {
+                        DrpDwnLstAntiAliasing.Enabled = false;
+                        var NoAAs = new List<string>();
+                        NoAAs.Add("Not used");
+                        DrpDwnLstAntiAliasing.DataSource = NoAAs;
+                        DrpDwnLstAntiAliasing.SelectedIndex = 0;
+                    }
+                }
+                else
+                {
+                    DrpDwnLstAntiAliasing.Enabled = false;
+                    var NoAAs = new List<string>();
+                    NoAAs.Add("Not used");
+                    DrpDwnLstAntiAliasing.DataSource = NoAAs;
+                    DrpDwnLstAntiAliasing.SelectedIndex = 0;
+                }
 
                 await LoadLODs();
 
@@ -239,16 +311,18 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
                 TglBtnFrameGen.ToggleStateChanged -= TglBtnFrameGen_ToggleStateChanged;
                 TglBtnNeuralRendering.ToggleStateChanged -= TglBtnNeuralRendering_ToggleStateChanged;
 
+                TglBtnFrameGen.Enabled = Instance.OptionsManager.OptionExists("FrameGeneration");
                 TglBtnFrameGen.ToggleState = ToggleButtonState.Inactive;
 
-                if (Instance.OptionsManager.GetOptionValue("FrameGeneration") == "TRUE")
+                if (Instance.OptionsManager.GetOptionValue("FrameGeneration", "FALSE") == "TRUE")
                 {
                     TglBtnFrameGen.ToggleState = ToggleButtonState.Active;
                 }
 
+                TglBtnNeuralRendering.Enabled = Instance.OptionsManager.OptionExists("NR");
                 TglBtnNeuralRendering.ToggleState = ToggleButtonState.Inactive;
 
-                if (Instance.OptionsManager.GetOptionValue("NR") == "TRUE")
+                if (Instance.OptionsManager.GetOptionValue("NR", "FALSE") == "TRUE")
                 {
                     TglBtnNeuralRendering.ToggleState = ToggleButtonState.Active;
                 }
@@ -268,17 +342,25 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
                 var Variants = await ApiManager.Service.Installer.GetNolvusVariants(Instance.Id);                
 
-                DrpDwnLstVariant.DataSource = Variants;
-                DrpDwnLstVariant.DisplayMember = "FullName";
-                DrpDwnLstVariant.ValueMember = "Id";
+                if (Variants != null && Variants.Any())
+                {
+                    DrpDwnLstVariant.DataSource = Variants;
+                    DrpDwnLstVariant.DisplayMember = "FullName";
+                    DrpDwnLstVariant.ValueMember = "Id";
 
-                DrpDwnLstVariant.SelectedIndex = VariantIndex(Variants);
+                    DrpDwnLstVariant.SelectedIndex = VariantIndex(Variants);
+                }
+                else
+                {
+                    DrpDwnLstVariant.Enabled = false;
+                }
 
                 TglBtnSREX.ToggleStateChanging -= TglBtnSREX_ToggleStateChanging;
 
+                TglBtnSREX.Enabled = Instance.OptionsManager.OptionExists("SREX");
                 TglBtnSREX.ToggleState = ToggleButtonState.Inactive;
 
-                if (Instance.OptionsManager.GetOptionValue("SREX") == "TRUE")
+                if (Instance.OptionsManager.GetOptionValue("SREX", "FALSE") == "TRUE")
                 {
                     TglBtnSREX.ToggleState = ToggleButtonState.Active;
                 }
@@ -307,7 +389,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
             var Instance = ServiceSingleton.Instances.WorkingInstance;
             var SettingsManager = Instance.SettingsManager;            
 
-            if (Instance.OptionsManager.GetOptionValue("DownScaling") == "TRUE" && ((SettingsManager.Height == SettingsManager.DownHeight || System.Convert.ToInt32(SettingsManager.DownHeight) > System.Convert.ToInt32(SettingsManager.Height)) && (SettingsManager.Width == SettingsManager.DownWidth || System.Convert.ToInt32(SettingsManager.DownWidth) > System.Convert.ToInt32(SettingsManager.Width))))
+            if (Instance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE" && ((SettingsManager.Height == SettingsManager.DownHeight || System.Convert.ToInt32(SettingsManager.DownHeight) > System.Convert.ToInt32(SettingsManager.Height)) && (SettingsManager.Width == SettingsManager.DownWidth || System.Convert.ToInt32(SettingsManager.DownWidth) > System.Convert.ToInt32(SettingsManager.Width))))
             {
                 NolvusMessageBox.ShowMessage("Invalid Downscaling setting", "If downscaling is enabled, the downscaled resolution must be less than the monitor resolution!", MessageBoxType.Error);
             }
@@ -322,21 +404,23 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private void TglBtnDownScale_ToggleStateChanged(object sender, ToggleStateChangedEventArgs e)
         {
-            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AntiAliasing") != "DLAA" && ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AntiAliasing") != "DLSS" && ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AntiAliasing") != "FSR" && ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("FrameGeneration") != "TRUE" && ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NR") != "TRUE")
+            var OptionsManager = ServiceSingleton.Instances.WorkingInstance.OptionsManager;
+
+            if (OptionsManager.GetOptionValue("AntiAliasing", string.Empty) != "DLAA" && OptionsManager.GetOptionValue("AntiAliasing", string.Empty) != "DLSS" && OptionsManager.GetOptionValue("AntiAliasing", string.Empty) != "FSR" && OptionsManager.GetOptionValue("FrameGeneration", "FALSE") != "TRUE" && OptionsManager.GetOptionValue("NR", "FALSE") != "TRUE")
             {
                 if (e.ToggleState == ToggleButtonState.Active)
                 {
                     DrpDwnLstDownscalingScreenRes.Enabled = e.ToggleState == ToggleButtonState.Active;
-                    ServiceSingleton.Instances.WorkingInstance.OptionsManager.SetOptionValue("DownScaling", "TRUE");
+                    OptionsManager.TrySetOptionValue("DownScaling", "TRUE");
                     DrpDwnLstDownscalingScreenRes.SelectedIndex = DownscalingResolutionIndex(ServiceSingleton.Globals.WindowsResolutions);
                 }
                 else
                 {
                     DrpDwnLstDownscalingScreenRes.Enabled = e.ToggleState == ToggleButtonState.Active;
-                    ServiceSingleton.Instances.WorkingInstance.OptionsManager.SetOptionValue("DownScaling", "FALSE");
-                    DrpDwnLstAntiAliasing.Enabled = true;
-                    TglBtnFrameGen.Enabled = true;
-                    TglBtnNeuralRendering.Enabled = true;
+                    OptionsManager.TrySetOptionValue("DownScaling", "FALSE");
+                    DrpDwnLstAntiAliasing.Enabled = OptionsManager.OptionExists("AntiAliasing");
+                    TglBtnFrameGen.Enabled = OptionsManager.OptionExists("FrameGeneration");
+                    TglBtnNeuralRendering.Enabled = OptionsManager.OptionExists("NR");
                 }
             }
             else
@@ -356,8 +440,8 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
                 NolvusMessageBox.ShowMessage("Downscaling", "This option is not compatible with DLAA/FSR/DLSS/Neural Rendering/Frame Generation. Antialiasing has been forced to TAA and Frame Generation/Neural Rendering has been disabled.", MessageBoxType.Info);
                 DrpDwnLstDownscalingScreenRes.Enabled = true;
 
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.SetOptionValue("DownScaling", "TRUE");
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.SetOptionValue("AntiAliasing", "TAA");
+                OptionsManager.TrySetOptionValue("DownScaling", "TRUE");
+                OptionsManager.TrySetOptionValue("AntiAliasing", "TAA");
                 DrpDwnLstDownscalingScreenRes.SelectedIndex = DownscalingResolutionIndex(ServiceSingleton.Globals.WindowsResolutions);
             }
 
@@ -374,21 +458,14 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private void TglBtnSREX_ToggleStateChanged(object sender, ToggleStateChangedEventArgs e)
         {
-            if (e.ToggleState == ToggleButtonState.Active)
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("SREX").Value = "TRUE";
-            }
-            else
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("SREX").Value = "FALSE";
-            }
+            ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("SREX", e.ToggleState == ToggleButtonState.Active ? "TRUE" : "FALSE");
 
             UpdateHardwareConfiguration();
         }
 
         private void TglBtnFrameGen_ToggleStateChanging(object sender, CancelEventArgs e)
         {
-            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling") == "TRUE")
+            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE")
             {
                 NolvusMessageBox.ShowMessage("Frame Generation", "Frame Generation is not compatible with downscaling, Frame Generation has been disabled.", MessageBoxType.Info);
                 e.Cancel = true;
@@ -400,11 +477,11 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
             if (e.ToggleState == ToggleButtonState.Active)
             {
                 NolvusMessageBox.ShowMessage("Frame Generation", "Warning, the ENB FPS counter will still show the normal FPS, to see the interpolated FPS, please use the NVIDIA or AMD integrated overlay.\n\nFramegen will not work out of the box if your monitor doesn't handle 120hz minimum.\n\nTo bypass that in game, open the ENB ui (shift+enter), on the left panel go under performance and check Force Framegen. Hit apply settings then save settings and restart the game.", MessageBoxType.Info);
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("FrameGeneration").Value = "TRUE";
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("FrameGeneration", "TRUE");
             }
             else
             {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("FrameGeneration").Value = "FALSE";
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("FrameGeneration", "FALSE");
             }
         }
         
@@ -412,12 +489,12 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
         {
             var ev = e as ToggleStateChangingEventArgs;
 
-            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling") == "TRUE")
+            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE")
             {
                 NolvusMessageBox.ShowMessage("Neural Rendering", "Neural Rendering is not compatible with downscaling, Neutal Rendering has been disabled.", MessageBoxType.Info);
                 e.Cancel = true;
             }
-            else if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AntiAliasing") == "TAA" && ev.NewValue == ToggleButtonState.Active)
+            else if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("AntiAliasing", string.Empty) == "TAA" && ev.NewValue == ToggleButtonState.Active)
             {
                 NolvusMessageBox.ShowMessage("Neural Rendering", "Neural Rendering can not enabled with TAA.", MessageBoxType.Info);
                 e.Cancel = true;
@@ -429,72 +506,85 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
             if (e.ToggleState == ToggleButtonState.Active)
             {
                 NolvusMessageBox.ShowMessage("Neural Rendering", "Warning, for Neural Rendering to work, you need to enable Hardware Accelerated GPU scheduling in Windows Advanced Graphics Settings.", MessageBoxType.Info);
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("NR").Value = "TRUE";
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("NR", "TRUE");
             }
             else
             {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("NR").Value = "FALSE";
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("NR", "FALSE");
             }
         }
 
         private async void DrpDwnLstVariant_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var Instance = ServiceSingleton.Instances.WorkingInstance;
+            try
+            {
+                var Instance = ServiceSingleton.Instances.WorkingInstance;
+                INolvusVariantDTO Variant = DrpDwnLstVariant.SelectedItem as INolvusVariantDTO;
 
-            Instance.SettingsManager.Variant = (DrpDwnLstVariant.SelectedItem as INolvusVariantDTO).Name;
+                if (Variant == null)
+                {
+                    return;
+                }
 
-            await Instance.OptionsManager.SynchronizeOptions(Instance);
+                Instance.SettingsManager.Variant = Variant.Name;
 
-            await LoadLODs();
+                await Instance.OptionsManager.SynchronizeOptions(Instance);
 
-            INolvusVariantDTO Variant = DrpDwnLstVariant.SelectedItem as INolvusVariantDTO;
+                await LoadLODs();
 
-            LblTextures.Text = Variant.Textures;
-            LblTrees.Text = Variant.Trees;
-            LblCities.Text = Variant.Cities;
+                LblTextures.Text = Variant.Textures;
+                LblTrees.Text = Variant.Trees;
+                LblCities.Text = Variant.Cities;
             
-            if (ServiceSingleton.Instances.WorkingInstance.SettingsManager.Variant == "Ultra")
-            {
-                LblLods.ForeColor = Color.White;
-                DrpDwnLstLODs.Enabled = true;
-            }
-            else if(ServiceSingleton.Instances.WorkingInstance.SettingsManager.Variant == "Ultimate" || ServiceSingleton.Instances.WorkingInstance.SettingsManager.Variant == Strings.GO)
-            {
-                LblLods.ForeColor = Color.Gray;
-                DrpDwnLstLODs.SelectedIndex = 0;
-                DrpDwnLstLODs.Enabled = false;
-            }
-            else
-            {
-                LblLods.ForeColor = Color.Gray;                
-                DrpDwnLstLODs.SelectedIndex = 0;
-                DrpDwnLstLODs.Enabled = false;                
-            }
+                if (ServiceSingleton.Instances.WorkingInstance.SettingsManager.Variant == "Ultra")
+                {
+                    LblLods.ForeColor = Color.White;
+                    DrpDwnLstLODs.Enabled = Instance.OptionsManager.OptionExists("LODs");
+                }
+                else if(ServiceSingleton.Instances.WorkingInstance.SettingsManager.Variant == "Ultimate" || ServiceSingleton.Instances.WorkingInstance.SettingsManager.Variant == Strings.GO)
+                {
+                    LblLods.ForeColor = Color.Gray;
+                    if (DataSourceCount(DrpDwnLstLODs.DataSource) > 0) DrpDwnLstLODs.SelectedIndex = 0;
+                    DrpDwnLstLODs.Enabled = false;
+                }
+                else
+                {
+                    LblLods.ForeColor = Color.Gray;                
+                    if (DataSourceCount(DrpDwnLstLODs.DataSource) > 0) DrpDwnLstLODs.SelectedIndex = 0;
+                    DrpDwnLstLODs.Enabled = false;                
+                }
 
-            MinRequirements = await ApiManager.Service.Installer.GetNolvusVariantMinimumRequirements(DrpDwnLstVariant.SelectedValue.ToString());
-            RecRequirements = await ApiManager.Service.Installer.GetNolvusVariantRecommendedRequirements(DrpDwnLstVariant.SelectedValue.ToString());
+                MinRequirements = await ApiManager.Service.Installer.GetNolvusVariantMinimumRequirements(DrpDwnLstVariant.SelectedValue.ToString());
+                RecRequirements = await ApiManager.Service.Installer.GetNolvusVariantRecommendedRequirements(DrpDwnLstVariant.SelectedValue.ToString());
 
-            LblNote.Text = Variant.Note;
+                LblNote.Text = Variant.Note;
 
-            UpdateHardwareConfiguration();
+                UpdateHardwareConfiguration();
+            }
+            catch (Exception ex)
+            {
+                await ServiceSingleton.Dashboard.Error("Error during variant loading", ex.Message, ex.StackTrace);
+            }
         }
 
         private void ForceTAA(string Message)
         {
             NolvusMessageBox.ShowMessage("Anti Alisasing", Message, MessageBoxType.Error);
             DrpDwnLstAntiAliasing.SelectedIndexChanged -= DrpDwnLstAntiAliasing_SelectedIndexChanged;
-            DrpDwnLstAntiAliasing.SelectedIndex = 0;
-            ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("AntiAliasing").Value = "TAA";
+            if (DataSourceCount(DrpDwnLstAntiAliasing.DataSource) > 0) DrpDwnLstAntiAliasing.SelectedIndex = 0;
+            ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("AntiAliasing", "TAA");
             DrpDwnLstAntiAliasing.SelectedIndexChanged += DrpDwnLstAntiAliasing_SelectedIndexChanged;
         }
 
         private void DrpDwnLstAntiAliasing_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (DrpDwnLstAntiAliasing.SelectedValue != null)
-            {
-                var AAValue = (DrpDwnLstAntiAliasing.SelectedItem as INolvusOptionChoiceDTO).Value;
+            var Choice = DrpDwnLstAntiAliasing.SelectedItem as INolvusOptionChoiceDTO;
 
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("AntiAliasing").Value = AAValue;
+            if (Choice != null)
+            {
+                var AAValue = Choice.Value;
+
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("AntiAliasing", AAValue);
 
                 if (AAValue == "DLAA")
                 {
@@ -502,7 +592,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
                     {
                         ForceTAA("DLAA is only compatible with NVIDIA graphics cards!");                        
                     }
-                    else if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling") == "TRUE")
+                    else if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE")
                     {
                         ForceTAA("DLAA is not compatible with downscaling");
                     }                  
@@ -513,21 +603,21 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
                     {
                         ForceTAA("DLSS is only compatible with NVIDIA graphics cards!");
                     }
-                    else if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling") == "TRUE")
+                    else if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE")
                     {
                         ForceTAA("DLSS is not compatible with downscaling");
                     }
                 }
                 else if (AAValue == "FSR")
                 {
-                    if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling") == "TRUE")
+                    if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE")
                     {
                         ForceTAA("FSR is not compatible with downscaling");
                     }                    
                 }
                 else if (AAValue == "TAA")
                 {
-                    if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NR") == "TRUE")
+                    if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NR", "FALSE") == "TRUE")
                     {
                         NolvusMessageBox.ShowMessage("Anti Alisasing", "TAA can not be selected when Neural Rendering is enabled. Neural rendering will be disabled.", MessageBoxType.Error);                        
                         TglBtnNeuralRendering.ToggleState = ToggleButtonState.Inactive;                        
@@ -553,7 +643,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
                     (WorkingInstance.SettingsManager.Width == "5120" && WorkingInstance.SettingsManager.Height == "2160")
                 )
             {
-                DrpDwnLstRatios.SelectedIndex = 1;
+                if (DataSourceCount(DrpDwnLstRatios.DataSource) > 1) DrpDwnLstRatios.SelectedIndex = 1;
             }
             else if (
                         (WorkingInstance.SettingsManager.Width == "3840" && WorkingInstance.SettingsManager.Height == "1080") ||
@@ -561,7 +651,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
                         (WorkingInstance.SettingsManager.Width == "7680" && WorkingInstance.SettingsManager.Height == "2160")
                     )
             {
-                DrpDwnLstRatios.SelectedIndex = 2;
+                if (DataSourceCount(DrpDwnLstRatios.DataSource) > 2) DrpDwnLstRatios.SelectedIndex = 2;
             }
 
             UpdateHardwareConfiguration();
@@ -584,7 +674,12 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private void DrpDwnLstRatios_SelectedIndexChanged(object sender, EventArgs e)
         {
-            ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("Ratio").Value = (DrpDwnLstRatios.SelectedItem as INolvusOptionChoiceDTO).Value;
+            var Choice = DrpDwnLstRatios.SelectedItem as INolvusOptionChoiceDTO;
+
+            if (Choice != null)
+            {
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("Ratio", Choice.Value);
+            }
         }        
 
         private void DrpDwnLstIni_SelectedIndexChanged(object sender, EventArgs e)
@@ -594,7 +689,12 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private void DrpDwnLstLODs_SelectedIndexChanged(object sender, EventArgs e)
         {
-            ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("LODs").Value = (DrpDwnLstLODs.SelectedItem as INolvusOptionChoiceDTO).Value;
+            var Choice = DrpDwnLstLODs.SelectedItem as INolvusOptionChoiceDTO;
+
+            if (Choice != null)
+            {
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("LODs", Choice.Value);
+            }
 
             UpdateHardwareConfiguration();
         }
@@ -610,8 +710,8 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
                 INolvusVariantRequirementDTO MinRequirement = MinRequirements.Where(x => x.Height.ToString() == WorkingInstance.SettingsManager.GetSelectedHeight() &&
                                                                                          x.Width.ToString() == WorkingInstance.SettingsManager.GetSelectedWidth() &&
-                                                                                         x.SREX.ToString().ToUpper() == WorkingInstance.OptionsManager.GetOptionValue("SREX") &&
-                                                                                         x.Lods == WorkingInstance.OptionsManager.GetOptionValue("LODs")).FirstOrDefault();                
+                                                                                         x.SREX.ToString().ToUpper() == WorkingInstance.OptionsManager.GetOptionValue("SREX", "FALSE") &&
+                                                                                         x.Lods == WorkingInstance.OptionsManager.GetOptionValue("LODs", string.Empty)).FirstOrDefault();                
 
                 if (MinRequirement != null)
                 {
@@ -624,7 +724,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
                 else
                 {
 
-                    MinRequirement = MinRequirements.Where(x => x.SREX.ToString().ToUpper() == WorkingInstance.OptionsManager.GetOptionValue("SREX") && x.Lods == WorkingInstance.OptionsManager.GetOptionValue("LODs")).OrderBy(x => Math.Abs(System.Convert.ToInt32(WorkingInstance.SettingsManager.GetSelectedWidth()) - x.Width)).FirstOrDefault();
+                    MinRequirement = MinRequirements.Where(x => x.SREX.ToString().ToUpper() == WorkingInstance.OptionsManager.GetOptionValue("SREX", "FALSE") && x.Lods == WorkingInstance.OptionsManager.GetOptionValue("LODs", string.Empty)).OrderBy(x => Math.Abs(System.Convert.ToInt32(WorkingInstance.SettingsManager.GetSelectedWidth()) - x.Width)).FirstOrDefault();
 
                     if ( MinRequirement != null)
                     {
@@ -649,8 +749,8 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
             {
                 INolvusVariantRequirementDTO RecRequirement = RecRequirements.Where(x => x.Height.ToString() == WorkingInstance.SettingsManager.GetSelectedHeight() &&
                                                                                          x.Width.ToString() == WorkingInstance.SettingsManager.GetSelectedWidth() &&
-                                                                                         x.SREX.ToString().ToUpper() == WorkingInstance.OptionsManager.GetOptionValue("SREX") &&
-                                                                                         x.Lods == WorkingInstance.OptionsManager.GetOptionValue("LODs")).FirstOrDefault();
+                                                                                         x.SREX.ToString().ToUpper() == WorkingInstance.OptionsManager.GetOptionValue("SREX", "FALSE") &&
+                                                                                         x.Lods == WorkingInstance.OptionsManager.GetOptionValue("LODs", string.Empty)).FirstOrDefault();
 
                 if (RecRequirement != null)
                 {
@@ -662,7 +762,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
                 }
                 else
                 {
-                    RecRequirement = RecRequirements.Where(x => x.SREX.ToString().ToUpper() == WorkingInstance.OptionsManager.GetOptionValue("SREX") && x.Lods == WorkingInstance.OptionsManager.GetOptionValue("LODs")).OrderBy(x => Math.Abs(System.Convert.ToInt32(WorkingInstance.SettingsManager.GetSelectedWidth()) - x.Width)).FirstOrDefault();
+                    RecRequirement = RecRequirements.Where(x => x.SREX.ToString().ToUpper() == WorkingInstance.OptionsManager.GetOptionValue("SREX", "FALSE") && x.Lods == WorkingInstance.OptionsManager.GetOptionValue("LODs", string.Empty)).OrderBy(x => Math.Abs(System.Convert.ToInt32(WorkingInstance.SettingsManager.GetSelectedWidth()) - x.Width)).FirstOrDefault();
 
                     if (RecRequirement != null)
                     {
@@ -688,20 +788,27 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
         {
             INolvusInstance WorkingInstance = ServiceSingleton.Instances.WorkingInstance;
 
+            INolvusVariantRequirementDTO Requirement = null;
+
+            if (MinRequirements != null)
+            {
+                Requirement = MinRequirements.Where(x => x.SREX.ToString().ToUpper() == WorkingInstance.OptionsManager.GetOptionValue("SREX", "FALSE") &&
+                                                  x.Lods == WorkingInstance.OptionsManager.GetOptionValue("LODs", string.Empty)
+                                                 ).OrderBy(x => Math.Abs(System.Convert.ToInt32(WorkingInstance.SettingsManager.GetSelectedWidth()) - x.Width)).FirstOrDefault();
+            }
+
             ServiceSingleton.Dashboard.LoadFrameAsync<v6.GPUFrame>(
                 new FrameParameters(new FrameParameter()
                 {
                     Key = "VariantRequirement",
-                    Value = MinRequirements.Where(x => x.SREX.ToString().ToUpper() == WorkingInstance.OptionsManager.GetOptionValue("SREX") &&
-                                                  x.Lods == WorkingInstance.OptionsManager.GetOptionValue("LODs")
-                                                 ).OrderBy(x => Math.Abs(System.Convert.ToInt32(WorkingInstance.SettingsManager.GetSelectedWidth()) - x.Width)).FirstOrDefault()
+                    Value = Requirement
                 })
             );
         }
 
         private void LnkLblInfo_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/appendix/installer/tech");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private void BtnVariantPreview_Click(object sender, EventArgs e)

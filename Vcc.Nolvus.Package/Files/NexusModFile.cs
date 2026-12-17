@@ -49,7 +49,12 @@ namespace Vcc.Nolvus.Package.Files
 
         private async Task<string> GetDownloadLink()
         {
-            if (NexusApi.ApiManager.AccountInfo.IsPremium)
+            if (IsSiteUrl(DownloadLink))
+            {
+                return DownloadLink;
+            }
+
+            if (NexusApi.ApiManager.AccountInfo != null && NexusApi.ApiManager.AccountInfo.IsPremium)
             {   
                 var Links = await ApiManager.GetDownloadLinks(GetDomain(), System.Convert.ToInt32(NexusId), System.Convert.ToInt32(FileId));
 
@@ -65,19 +70,9 @@ namespace Vcc.Nolvus.Package.Files
 
         protected override async Task DoDownload(string Link, DownloadProgressChangedHandler OnProgress)
         {
-            var Tsk = Task.Run(async () =>
-            {
-                try
-                {                    
-                    await base.DoDownload(await GetDownloadLink(), OnProgress);
-                }
-                catch (Exception ex)
-                {
-                    throw ex;
-                }
-            });
+            var TargetLink = IsSiteUrl(Link) ? Link : await GetDownloadLink();
 
-            await Tsk;           
+            await base.DoDownload(TargetLink, OnProgress);
         }        
 
         #endregion

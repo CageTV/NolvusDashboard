@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Vcc.Nolvus.Core</RootNamespace>
     <AssemblyName>Vcc.Nolvus.Core</AssemblyName>
-    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
   </PropertyGroup>
@@ -120,6 +120,7 @@
     <Compile Include="Misc\Strings.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Interfaces\INolvusService.cs" />
+    <Compile Include="Interfaces\INymphAuthService.cs" />
     <Compile Include="Services\ServiceSingleton.cs" />
   </ItemGroup>
   <ItemGroup>

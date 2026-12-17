@@ -209,7 +209,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Settings
 
         private void LnkLblInfo_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start("https://www.nolvus.net/appendix/installer/requirements");
+            Process.Start("https://nymphnerds.com/");
         }
 
         private async void BtnAuthenticate_Click(object sender, EventArgs e)

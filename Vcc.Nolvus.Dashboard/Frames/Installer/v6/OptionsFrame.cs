@@ -101,14 +101,14 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private int AnimsIndex(IEnumerable<INolvusOptionChoiceDTO> Anims)
         {            
-            var Index = Anims.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatAnimation"));
+            var Index = Anims.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatAnimation", string.Empty));
 
             return Index == -1 ? 0 : Index;                            
         }
 
         private int UIsIndex(IEnumerable<INolvusOptionChoiceDTO> UIs)
         {
-            var Index = UIs.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("UI"));
+            var Index = UIs.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("UI", string.Empty));
 
             return Index == -1 ? 0 : Index;
         }
@@ -137,35 +137,72 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
             DrpDwnLstCombatAnims.Enabled = Instance.SettingsManager.Variant != Strings.GO;
 
-            if (Instance.OptionsManager.GetOptionValue("Nudity") == "TRUE")
+            bool HasNudity = Instance.OptionsManager.OptionExists("Nudity");
+            bool HasLeveling = Instance.OptionsManager.OptionExists("AlternateLeveling");
+            bool HasGore = Instance.OptionsManager.OptionExists("Gore");
+            bool HasController = Instance.OptionsManager.OptionExists("Controller");
+            bool HasCombatAnim = Instance.OptionsManager.OptionExists("CombatAnimation");
+            bool HasWeaponTrail = Instance.OptionsManager.OptionExists("WeaponTrail");
+            bool HasUI = Instance.OptionsManager.OptionExists("UI");
+
+            TglBtnNudity.Enabled = HasNudity;
+            TglBtnLeveling.Enabled = HasLeveling && Instance.SettingsManager.Variant != Strings.GO;
+            TglBtnGore.Enabled = HasGore && Instance.SettingsManager.Variant != Strings.GO;
+            TglBtnController.Enabled = HasController && Instance.SettingsManager.Variant != Strings.GO;
+            TglBtnWeaponTrails.Enabled = HasWeaponTrail;
+            DrpDwnLstCombatAnims.Enabled = HasCombatAnim && Instance.SettingsManager.Variant != Strings.GO;
+            DrpDwnLstUI.Enabled = HasUI;
+
+            if (Instance.OptionsManager.GetOptionValue("Nudity", "FALSE") == "TRUE")
             {
                 TglBtnNudity.ToggleState = ToggleButtonState.Active;                
             }            
 
             if (Instance.SettingsManager.Variant != Strings.GO)
             {
-                if (Instance.OptionsManager.GetOptionValue("AlternateLeveling") == "TRUE")
+                if (Instance.OptionsManager.GetOptionValue("AlternateLeveling", "FALSE") == "TRUE")
                 {
                     TglBtnLeveling.ToggleState = ToggleButtonState.Active;
                 }
 
-                if (Instance.OptionsManager.GetOptionValue("Gore") == "TRUE")
+                if (Instance.OptionsManager.GetOptionValue("Gore", "FALSE") == "TRUE")
                 {
                     TglBtnGore.ToggleState = ToggleButtonState.Active;
                 }
 
-                if (Instance.OptionsManager.GetOptionValue("Controller") == "TRUE")
+                if (Instance.OptionsManager.GetOptionValue("Controller", "FALSE") == "TRUE")
                 {
                     TglBtnController.ToggleState = ToggleButtonState.Active;
                 }
 
-                var CombatAnims = await ApiManager.Service.Installer.GetOptionChoices("CombatAnimation", Instance.SettingsManager.Variant, Instance.Id);
+                if (HasCombatAnim)
+                {
+                    var CombatAnims = await ApiManager.Service.Installer.GetOptionChoices("CombatAnimation", Instance.SettingsManager.Variant, Instance.Id);
 
-                DrpDwnLstCombatAnims.DataSource = CombatAnims;
-                DrpDwnLstCombatAnims.DisplayMember = "Value";
-                DrpDwnLstCombatAnims.ValueMember = "Id";
+                    if (CombatAnims != null && CombatAnims.Any())
+                    {
+                        DrpDwnLstCombatAnims.DataSource = CombatAnims;
+                        DrpDwnLstCombatAnims.DisplayMember = "Value";
+                        DrpDwnLstCombatAnims.ValueMember = "Id";
 
-                DrpDwnLstCombatAnims.SelectedIndex = AnimsIndex(CombatAnims);                
+                        DrpDwnLstCombatAnims.SelectedIndex = AnimsIndex(CombatAnims);
+                    }
+                    else
+                    {
+                        DrpDwnLstCombatAnims.Enabled = false;
+                        var NoCombatAnims = new List<string>();
+                        NoCombatAnims.Add("Not used");
+                        DrpDwnLstCombatAnims.DataSource = NoCombatAnims;
+                        DrpDwnLstCombatAnims.SelectedIndex = 0;
+                    }
+                }
+                else
+                {
+                    var NoCombatAnims = new List<string>();
+                    NoCombatAnims.Add("Not used");
+                    DrpDwnLstCombatAnims.DataSource = NoCombatAnims;
+                    DrpDwnLstCombatAnims.SelectedIndex = 0;
+                }
             }
             else
             {
@@ -175,18 +212,39 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
                 DrpDwnLstCombatAnims.SelectedIndex = 0;                
             }
 
-            if (Instance.OptionsManager.GetOptionValue("WeaponTrail") == "TRUE")
+            if (Instance.OptionsManager.GetOptionValue("WeaponTrail", "FALSE") == "TRUE")
             {
                 TglBtnWeaponTrails.ToggleState = ToggleButtonState.Active;
             }
 
-            var UIs = await ApiManager.Service.Installer.GetOptionChoices("UI", Instance.SettingsManager.Variant, Instance.Id);
+            if (HasUI)
+            {
+                var UIs = await ApiManager.Service.Installer.GetOptionChoices("UI", Instance.SettingsManager.Variant, Instance.Id);
 
-            DrpDwnLstUI.DataSource = UIs;
-            DrpDwnLstUI.DisplayMember = "Value";
-            DrpDwnLstUI.ValueMember = "Id";
+                if (UIs != null && UIs.Any())
+                {
+                    DrpDwnLstUI.DataSource = UIs;
+                    DrpDwnLstUI.DisplayMember = "Value";
+                    DrpDwnLstUI.ValueMember = "Id";
 
-            DrpDwnLstUI.SelectedIndex = UIsIndex(UIs);
+                    DrpDwnLstUI.SelectedIndex = UIsIndex(UIs);
+                }
+                else
+                {
+                    DrpDwnLstUI.Enabled = false;
+                    var NoUIs = new List<string>();
+                    NoUIs.Add("Not used");
+                    DrpDwnLstUI.DataSource = NoUIs;
+                    DrpDwnLstUI.SelectedIndex = 0;
+                }
+            }
+            else
+            {
+                var NoUIs = new List<string>();
+                NoUIs.Add("Not used");
+                DrpDwnLstUI.DataSource = NoUIs;
+                DrpDwnLstUI.SelectedIndex = 0;
+            }
 
             ServiceSingleton.Dashboard.Info("Options");
         }
@@ -210,96 +268,68 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private void TglBtnNudity_ToggleStateChanged(object sender, ToggleStateChangedEventArgs e)
         {
-            if (e.ToggleState == ToggleButtonState.Active)
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("Nudity").Value = "TRUE";
-            }
-            else
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("Nudity").Value = "FALSE";
-            }
+            ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("Nudity", e.ToggleState == ToggleButtonState.Active ? "TRUE" : "FALSE");
         }       
 
 
         private void TglBtnLeveling_ToggleStateChanged(object sender, ToggleStateChangedEventArgs e)
         {
-            if (e.ToggleState == ToggleButtonState.Active)
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("AlternateLeveling").Value = "TRUE";
-            }
-            else
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("AlternateLeveling").Value = "FALSE";
-            }
+            ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("AlternateLeveling", e.ToggleState == ToggleButtonState.Active ? "TRUE" : "FALSE");
         }       
 
         private void TglBtnGore_ToggleStateChanged(object sender, ToggleStateChangedEventArgs e)
         {
-            if (e.ToggleState == ToggleButtonState.Active)
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("Gore").Value = "TRUE";
-            }
-            else
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("Gore").Value = "FALSE";
-            }
+            ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("Gore", e.ToggleState == ToggleButtonState.Active ? "TRUE" : "FALSE");
         }
 
         private void DrpDwnLstCombatAnims_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (ServiceSingleton.Instances.WorkingInstance.SettingsManager.Variant != Strings.GO)
+            var Choice = DrpDwnLstCombatAnims.SelectedItem as INolvusOptionChoiceDTO;
+
+            if (Choice != null && ServiceSingleton.Instances.WorkingInstance.SettingsManager.Variant != Strings.GO)
             {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("CombatAnimation").Value = (DrpDwnLstCombatAnims.SelectedItem as INolvusOptionChoiceDTO).Value;
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("CombatAnimation", Choice.Value);
             }                    
         }
 
         private void TglBtnController_ToggleStateChanged(object sender, ToggleStateChangedEventArgs e)
         {
-            if (e.ToggleState == ToggleButtonState.Active)
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("Controller").Value = "TRUE";
-            }
-            else
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("Controller").Value = "FALSE";
-            }
+            ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("Controller", e.ToggleState == ToggleButtonState.Active ? "TRUE" : "FALSE");
         }
 
         private void TglBtnWeaponTrails_ToggleStateChanged(object sender, ToggleStateChangedEventArgs e)
         {
-            if (e.ToggleState == ToggleButtonState.Active)
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("WeaponTrail").Value = "TRUE";
-            }
-            else
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("WeaponTrail").Value = "FALSE";
-            }
+            ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("WeaponTrail", e.ToggleState == ToggleButtonState.Active ? "TRUE" : "FALSE");
         }
 
         private void DrpDwnLstUI_SelectedIndexChanged(object sender, EventArgs e)
         {
-            ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("UI").Value = (DrpDwnLstUI.SelectedItem as INolvusOptionChoiceDTO).Value;
+            var Choice = DrpDwnLstUI.SelectedItem as INolvusOptionChoiceDTO;
+
+            if (Choice != null)
+            {
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("UI", Choice.Value);
+            }
         }
 
         private void BtnShowUI_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/guide/awake/appendix/player-guide/ui/choices");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private void BtnShowAlternateLeveling_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/guide/awake/appendix/player-guide/game/leveling");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private void BtnShowGore_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/guide/awake/appendix/player-guide/combat/gore");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private void BtnShowController_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/guide/awake/appendix/player-guide/keybinds/controller");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
         
     }

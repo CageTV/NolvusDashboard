@@ -48,23 +48,23 @@ namespace Vcc.Nolvus.Dashboard.Frames
         {            
             if (Action == InstanceAction.Delete)
             {
-                LblStepText.Text = "Delete Nolvus Instance";
+                LblStepText.Text = "Delete Nymphs Instance";
                 BtnAction.Text = "Delete";
                 LblInfo.Text = "Click on the Delete button to delete your instance. WARNING, this will not be reversible.";
 
-                ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [Delete Instance]");
-                ServiceSingleton.Dashboard.Info("Delete your Nolvus instance");                
+                ServiceSingleton.Dashboard.Title("Nymph Installer - [Delete Instance]");
+                ServiceSingleton.Dashboard.Info("Delete your Nymph instance");                
 
                 LblInstanceInfo.Text = "Instance to delete";
             }            
             else if (Action == InstanceAction.Cancel)
             {
-                LblStepText.Text = "Cancel Nolvus Instance installation";
+                LblStepText.Text = "Cancel Nymphs Instance installation";
                 BtnAction.Text = "Cancel";
                 LblInfo.Text = "Click on the Cancel button to cancel your current installation. WARNING, this will not be reversible.";
 
-                ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [Cancel Installation]");
-                ServiceSingleton.Dashboard.Info("Cancel your current Nolvus installation");                
+                ServiceSingleton.Dashboard.Title("Nymph Installer - [Cancel Installation]");
+                ServiceSingleton.Dashboard.Info("Cancel your current Nymphs installation");                
 
                 LblInstanceInfo.Text = "Instance to cancel";
             }

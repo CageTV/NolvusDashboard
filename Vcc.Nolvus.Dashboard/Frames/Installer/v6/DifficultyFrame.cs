@@ -75,16 +75,23 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
             #endregion
         }
 
+        private static int DataSourceCount(object DataSource)
+        {
+            var Collection = DataSource as System.Collections.ICollection;
+
+            return Collection == null ? 0 : Collection.Count;
+        }
+
         private int ScalingsIndex(IEnumerable<INolvusOptionChoiceDTO> Scalings)
         {            
-            var Index = Scalings.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatScaling"));
+            var Index = Scalings.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatScaling", string.Empty));
 
             return Index == -1 ? 0 : Index;                            
         }
 
         private int NerfPAIndex(IEnumerable<INolvusOptionChoiceDTO> NerfPAs)
         {
-            var Index = NerfPAs.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NerfPA"));
+            var Index = NerfPAs.ToList().FindIndex(x => x.Value == ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NerfPA", string.Empty));
 
             return Index == -1 ? 0 : Index;
         }
@@ -92,10 +99,10 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private bool CheckIfPrepareToDie()
         {            
-            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatScaling") == "Hard" &&
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Exhaustion") == "TRUE" &&
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NerfPA") == "Player Only" &&                
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Boss") == "TRUE")                
+            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatScaling", string.Empty) == "Hard" &&
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Exhaustion", "FALSE") == "TRUE" &&
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NerfPA", string.Empty) == "Player Only" &&                
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Boss", "FALSE") == "TRUE")                
             {
 
                 return true;
@@ -106,10 +113,10 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private bool CheckIfHackAndSash()
         {
-            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatScaling") == "Easy" &&
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Exhaustion") == "FALSE" &&
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NerfPA") == "NPCs Only" &&                
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Boss") == "FALSE")                
+            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatScaling", string.Empty) == "Easy" &&
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Exhaustion", "FALSE") == "FALSE" &&
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NerfPA", string.Empty) == "NPCs Only" &&                
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Boss", "FALSE") == "FALSE")                
             {
 
                 return true;
@@ -120,10 +127,10 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private bool CheckIfHMilkDrinker()
         {
-            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatScaling") == "Very Easy" &&
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Exhaustion") == "FALSE" &&
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NerfPA") == "NPCs Only" &&                
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Boss") == "FALSE")                
+            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatScaling", string.Empty) == "Very Easy" &&
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Exhaustion", "FALSE") == "FALSE" &&
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NerfPA", string.Empty) == "NPCs Only" &&                
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Boss", "FALSE") == "FALSE")                
             {
 
                 return true;
@@ -135,10 +142,10 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
         private bool CheckIfTrueNord()
         {
 
-            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatScaling") == "Medium" &&
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Exhaustion") == "TRUE" &&
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NerfPA") == "Both" &&                
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Boss") == "TRUE")                              
+            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("CombatScaling", string.Empty) == "Medium" &&
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Exhaustion", "FALSE") == "TRUE" &&
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("NerfPA", string.Empty) == "Both" &&                
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("Boss", "FALSE") == "TRUE")                              
             {
 
                 return true;
@@ -193,33 +200,87 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
             DrpDwnLstPreset.SelectedIndexChanged += DrpDwnLstPreset_SelectedIndexChanged;
 
-            var CombatScalings = await ApiManager.Service.Installer.GetOptionChoices("CombatScaling", Instance.SettingsManager.Variant, Instance.Id);
+            bool HasCombatScaling = Instance.OptionsManager.OptionExists("CombatScaling");
+            bool HasNerfPA = Instance.OptionsManager.OptionExists("NerfPA");
+            bool HasBoss = Instance.OptionsManager.OptionExists("Boss");
+            bool HasExhaustion = Instance.OptionsManager.OptionExists("Exhaustion");
+            bool HasZoneLevel = Instance.OptionsManager.OptionExists("ZoneLevelIndicator");
 
-            DrpDwnLstCombatScaling.DataSource = CombatScalings;
-            DrpDwnLstCombatScaling.DisplayMember = "Value";
-            DrpDwnLstCombatScaling.ValueMember = "Id";
+            DrpDwnLstCombatScaling.Enabled = HasCombatScaling;
+            DrpDwnLstNerfPA.Enabled = HasNerfPA;
+            TglBtnBoss.Enabled = HasBoss;
+            TglBtnExhaustion.Enabled = HasExhaustion;
+            TglBtnZoneLevel.Enabled = HasZoneLevel;
 
-            DrpDwnLstCombatScaling.SelectedIndex = ScalingsIndex(CombatScalings);
+            if (HasCombatScaling)
+            {
+                var CombatScalings = await ApiManager.Service.Installer.GetOptionChoices("CombatScaling", Instance.SettingsManager.Variant, Instance.Id);
 
-            var NerfPAs = await ApiManager.Service.Installer.GetOptionChoices("NerfPA", Instance.SettingsManager.Variant, Instance.Id);
+                if (CombatScalings != null && CombatScalings.Any())
+                {
+                    DrpDwnLstCombatScaling.DataSource = CombatScalings;
+                    DrpDwnLstCombatScaling.DisplayMember = "Value";
+                    DrpDwnLstCombatScaling.ValueMember = "Id";
 
-            DrpDwnLstNerfPA.DataSource = NerfPAs;
-            DrpDwnLstNerfPA.DisplayMember = "Value";
-            DrpDwnLstNerfPA.ValueMember = "Id";
+                    DrpDwnLstCombatScaling.SelectedIndex = ScalingsIndex(CombatScalings);
+                }
+                else
+                {
+                    DrpDwnLstCombatScaling.Enabled = false;
+                    var NoScalings = new List<string>();
+                    NoScalings.Add("Not used");
+                    DrpDwnLstCombatScaling.DataSource = NoScalings;
+                    DrpDwnLstCombatScaling.SelectedIndex = 0;
+                }
+            }
+            else
+            {
+                var NoScalings = new List<string>();
+                NoScalings.Add("Not used");
+                DrpDwnLstCombatScaling.DataSource = NoScalings;
+                DrpDwnLstCombatScaling.SelectedIndex = 0;
+            }
 
-            DrpDwnLstNerfPA.SelectedIndex = NerfPAIndex(NerfPAs);
+            if (HasNerfPA)
+            {
+                var NerfPAs = await ApiManager.Service.Installer.GetOptionChoices("NerfPA", Instance.SettingsManager.Variant, Instance.Id);
 
-            if (Instance.OptionsManager.GetOptionValue("Boss") == "TRUE")
+                if (NerfPAs != null && NerfPAs.Any())
+                {
+                    DrpDwnLstNerfPA.DataSource = NerfPAs;
+                    DrpDwnLstNerfPA.DisplayMember = "Value";
+                    DrpDwnLstNerfPA.ValueMember = "Id";
+
+                    DrpDwnLstNerfPA.SelectedIndex = NerfPAIndex(NerfPAs);
+                }
+                else
+                {
+                    DrpDwnLstNerfPA.Enabled = false;
+                    var NoNerfPAs = new List<string>();
+                    NoNerfPAs.Add("Not used");
+                    DrpDwnLstNerfPA.DataSource = NoNerfPAs;
+                    DrpDwnLstNerfPA.SelectedIndex = 0;
+                }
+            }
+            else
+            {
+                var NoNerfPAs = new List<string>();
+                NoNerfPAs.Add("Not used");
+                DrpDwnLstNerfPA.DataSource = NoNerfPAs;
+                DrpDwnLstNerfPA.SelectedIndex = 0;
+            }
+
+            if (Instance.OptionsManager.GetOptionValue("Boss", "FALSE") == "TRUE")
             {
                 TglBtnBoss.ToggleState = ToggleButtonState.Active;
             }
 
-            if (Instance.OptionsManager.GetOptionValue("Exhaustion") == "TRUE")
+            if (Instance.OptionsManager.GetOptionValue("Exhaustion", "FALSE") == "TRUE")
             {
                 TglBtnExhaustion.ToggleState = ToggleButtonState.Active;
             }
 
-            if (Instance.OptionsManager.GetOptionValue("ZoneLevelIndicator") == "TRUE")
+            if (Instance.OptionsManager.GetOptionValue("ZoneLevelIndicator", "FALSE") == "TRUE")
             {
                 TglBtnZoneLevel.ToggleState = ToggleButtonState.Active;
             }            
@@ -239,38 +300,40 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private void DrpDwnLstPreset_SelectedIndexChanged(object sender, EventArgs e)
         {
-            TglBtnBoss.Enabled = true;
+            var OptionsManager = ServiceSingleton.Instances.WorkingInstance.OptionsManager;
+
+            TglBtnBoss.Enabled = OptionsManager.OptionExists("Boss");
 
             if (DrpDwnLstPreset.SelectedIndex == 3)
             {                
                 //P2D
-                DrpDwnLstCombatScaling.SelectedIndex = 3;
+                if (DataSourceCount(DrpDwnLstCombatScaling.DataSource) > 3) DrpDwnLstCombatScaling.SelectedIndex = 3;
                 TglBtnExhaustion.ToggleState = ToggleButtonState.Active;                
-                DrpDwnLstNerfPA.SelectedIndex = 1;                
+                if (DataSourceCount(DrpDwnLstNerfPA.DataSource) > 1) DrpDwnLstNerfPA.SelectedIndex = 1;                
                 TglBtnBoss.ToggleState = ToggleButtonState.Active;                
             }
             else if (DrpDwnLstPreset.SelectedIndex == 2)
             {
                 //True Nord
-                DrpDwnLstCombatScaling.SelectedIndex = 2;
+                if (DataSourceCount(DrpDwnLstCombatScaling.DataSource) > 2) DrpDwnLstCombatScaling.SelectedIndex = 2;
                 TglBtnExhaustion.ToggleState = ToggleButtonState.Active;                
-                DrpDwnLstNerfPA.SelectedIndex = 3;                
+                if (DataSourceCount(DrpDwnLstNerfPA.DataSource) > 3) DrpDwnLstNerfPA.SelectedIndex = 3;                
                 TglBtnBoss.ToggleState = ToggleButtonState.Active;                
             }
             else if (DrpDwnLstPreset.SelectedIndex == 1)
             {
                 //Hack & Slash
-                DrpDwnLstCombatScaling.SelectedIndex = 1;
+                if (DataSourceCount(DrpDwnLstCombatScaling.DataSource) > 1) DrpDwnLstCombatScaling.SelectedIndex = 1;
                 TglBtnExhaustion.ToggleState = ToggleButtonState.Inactive;                
-                DrpDwnLstNerfPA.SelectedIndex = 2;                
+                if (DataSourceCount(DrpDwnLstNerfPA.DataSource) > 2) DrpDwnLstNerfPA.SelectedIndex = 2;                
                 TglBtnBoss.ToggleState = ToggleButtonState.Inactive;                
             }
             else
             {
                 //Milk Drinker
-                DrpDwnLstCombatScaling.SelectedIndex = 0;
+                if (DataSourceCount(DrpDwnLstCombatScaling.DataSource) > 0) DrpDwnLstCombatScaling.SelectedIndex = 0;
                 TglBtnExhaustion.ToggleState = ToggleButtonState.Inactive;
-                DrpDwnLstNerfPA.SelectedIndex = 2;                
+                if (DataSourceCount(DrpDwnLstNerfPA.DataSource) > 2) DrpDwnLstNerfPA.SelectedIndex = 2;                
                 TglBtnBoss.ToggleState = ToggleButtonState.Inactive;
                 TglBtnBoss.Enabled = false;              
             }
@@ -279,38 +342,17 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private void TglBtnBoss_ToggleStateChanged(object sender, ToggleStateChangedEventArgs e)
         {
-            if (e.ToggleState == ToggleButtonState.Active)
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("Boss").Value = "TRUE";
-            }
-            else
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("Boss").Value = "FALSE";
-            }
+            ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("Boss", e.ToggleState == ToggleButtonState.Active ? "TRUE" : "FALSE");
         }
 
         private void TglBtnExhaustion_ToggleStateChanged(object sender, ToggleStateChangedEventArgs e)
         {
-            if (e.ToggleState == ToggleButtonState.Active)
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("Exhaustion").Value = "TRUE";
-            }
-            else
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("Exhaustion").Value = "FALSE";
-            }
+            ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("Exhaustion", e.ToggleState == ToggleButtonState.Active ? "TRUE" : "FALSE");
         }
 
         private void TglBtnZoneLevel_ToggleStateChanged(object sender, ToggleStateChangedEventArgs e)
         {
-            if (e.ToggleState == ToggleButtonState.Active)
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("ZoneLevelIndicator").Value = "TRUE";
-            }
-            else
-            {
-                ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("ZoneLevelIndicator").Value = "FALSE";
-            }
+            ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("ZoneLevelIndicator", e.ToggleState == ToggleButtonState.Active ? "TRUE" : "FALSE");
         }
 
         private void DrpDwnLstPreset_DropDownOpening(object sender, Syncfusion.WinForms.ListView.Events.DropDownOpeningEventArgs e)
@@ -327,27 +369,37 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
         private void DrpDwnLstCombatScaling_SelectedIndexChanged(object sender, EventArgs e)
         {
-            ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("CombatScaling").Value = (DrpDwnLstCombatScaling.SelectedItem as INolvusOptionChoiceDTO).Value;
+            var Choice = DrpDwnLstCombatScaling.SelectedItem as INolvusOptionChoiceDTO;
+
+            if (Choice != null)
+            {
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("CombatScaling", Choice.Value);
+            }
         }
 
         private void DrpDwnLstNerfPA_SelectedIndexChanged(object sender, EventArgs e)
         {
-            ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOption("NerfPA").Value = (DrpDwnLstNerfPA.SelectedItem as INolvusOptionChoiceDTO).Value;
+            var Choice = DrpDwnLstNerfPA.SelectedItem as INolvusOptionChoiceDTO;
+
+            if (Choice != null)
+            {
+                ServiceSingleton.Instances.WorkingInstance.OptionsManager.TrySetOptionValue("NerfPA", Choice.Value);
+            }
         }
 
         private void BtnPresetsExplained_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/guide/awake/appendix/player-guide/combat/presets");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private void BtnScalingExplained_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/guide/awake/appendix/player-guide/combat/scaling");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private void BtnZoneLevelExplained_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.nolvus.net/guide/awake/appendix/player-guide/combat/scaling");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
         
     }

@@ -275,7 +275,7 @@
             this.LblStepText.Name = "LblStepText";
             this.LblStepText.Size = new System.Drawing.Size(1065, 20);
             this.LblStepText.TabIndex = 14;
-            this.LblStepText.Text = "Resume Nolvus Instance installation";
+            this.LblStepText.Text = "Resume Nymphs Instance installation";
             this.LblStepText.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // ResumeFrame

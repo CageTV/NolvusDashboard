@@ -55,7 +55,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
             
             ServiceSingleton.Dashboard.Status("Loading...");
 
-            Browser = new ChromiumWebBrowser("https://www.nolvus.net/appendix/changelog?from=" + _FromVersion + "&to=" + _ToVersion)
+            Browser = new ChromiumWebBrowser("https://nymphnerds.com/")
             {
                 Dock = DockStyle.Fill,
             };
@@ -131,14 +131,14 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
         {
             if (await (Parameters["Instance"] as INolvusInstance).LatestPackageRequireReInstall())
             {
-                if (NolvusMessageBox.ShowConfirmation("Warning", "Exceptionally this new Nolvus version requires a new game and a new installation of the list. Are you really sure you want to proceed with the installation? Clicking yes will first delete your instance then proceed to the new installation.") == DialogResult.Yes)
+                if (NolvusMessageBox.ShowConfirmation("Warning", "Exceptionally this new Nymphs version requires a new game and a new installation of the list. Are you really sure you want to proceed with the installation? Clicking yes will first delete your instance then proceed to the new installation.") == DialogResult.Yes)
                 {
                     ServiceSingleton.Dashboard.LoadFrame<DeleteFrame>(new FrameParameters(new FrameParameter() { Key = "Instance", Value = Parameters["Instance"] as INolvusInstance }, new FrameParameter() { Key = "Action", Value = InstanceAction.Delete }));
                 }                
             }
             else if (await (Parameters["Instance"] as INolvusInstance).LatestPackageRequireNewGame())
             {
-                if (NolvusMessageBox.ShowConfirmation("Warning", "This new Nolvus version requires a new game. Your current saves will not work with it. Are you really sure you want to proceed with the installation?") == DialogResult.Yes)
+                if (NolvusMessageBox.ShowConfirmation("Warning", "This new Nymphs version requires a new game. Your current saves will not work with it. Are you really sure you want to proceed with the installation?") == DialogResult.Yes)
                 {
                     StartUpdate();
                 }

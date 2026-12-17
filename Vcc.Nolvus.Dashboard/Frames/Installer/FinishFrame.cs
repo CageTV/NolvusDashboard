@@ -59,12 +59,12 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
 
         private void BtnDonate_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.paypal.com/paypalme/nolvus");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private void BtnPatreon_Click(object sender, EventArgs e)
         {
-            Process.Start("https://www.patreon.com/nolvus");
+            Process.Start("https://nymphnerds.com/");
         }
 
         private void BtnContinue_Click(object sender, EventArgs e)
@@ -74,19 +74,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer
 
         private void BtnGuide_Click(object sender, EventArgs e)
         {
-            switch (InstanceName)
-            {
-                case Strings.NolvusAscension:
-                    System.Diagnostics.Process.Start("https://www.nolvus.net/guide/asc/appendix/player-guide");
-                    break;
-
-                case Strings.NolvusAwakening:
-                    System.Diagnostics.Process.Start("https://www.nolvus.net/guide/awake/appendix/player-guide");
-                    break;
-                default:
-                    NolvusMessageBox.ShowMessage("User Guide", "An error occured while trying to access the user guide!", MessageBoxType.Error);
-                    break;
-            }            
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");            
         }
     }
 }

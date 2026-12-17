@@ -8,8 +8,13 @@ namespace Vcc.Nolvus.Core.Interfaces
 {
     public interface IGlobalsService : INolvusService
     {        
+        string SiteUrl { get; }
         string ApiUrl { get; }
         string ApiVersion { get; }
+        string InstallerToken { get; set; }
+        string SiteEmail { get; set; }
+        string SitePassword { get; set; }
+        string SiteSession { get; set; }
         string NolvusUserName { get; }
         string NolvusPassword { get; }
         string NexusApiKey { get; }

@@ -213,7 +213,7 @@
             this.Style.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(54)))), ((int)(((byte)(54)))), ((int)(((byte)(54)))));
             this.Style.MdiChild.IconHorizontalAlignment = System.Windows.Forms.HorizontalAlignment.Center;
             this.Style.MdiChild.IconVerticalAlignment = System.Windows.Forms.VisualStyles.VerticalAlignment.Center;
-            this.Text = "Nolvus Grass Cache Seasons Renamer";
+            this.Text = "Nymphs Grass Cache Seasons Renamer";
             ((System.ComponentModel.ISupportInitialize)(this.ProgressBar)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.DrpDwnLstSeasons)).EndInit();
             this.ResumeLayout(false);

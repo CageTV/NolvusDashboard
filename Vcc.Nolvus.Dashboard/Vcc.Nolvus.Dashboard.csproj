@@ -11,7 +11,7 @@
     <OutputType>WinExe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Vcc.Nolvus.Dashboard</RootNamespace>
-    <AssemblyName>NolvusDashBoard</AssemblyName>
+    <AssemblyName>NymphInstaller</AssemblyName>
     <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
@@ -83,7 +83,7 @@
     <Prefer32Bit>true</Prefer32Bit>
   </PropertyGroup>
   <PropertyGroup>
-    <ApplicationIcon>nolvus-ico.ico</ApplicationIcon>
+    <ApplicationIcon>nymphs-ico.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
     <CodeAnalysisRuleSet />
@@ -114,9 +114,6 @@
     <Reference Include="Microsoft.Win32.Primitives, Version=4.0.2.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Win32.Primitives.4.3.0\lib\net46\Microsoft.Win32.Primitives.dll</HintPath>
       <Private>True</Private>
-    </Reference>
-    <Reference Include="NolvusTheme">
-      <HintPath>..\Assemblies\NolvusTheme.dll</HintPath>
     </Reference>
     <Reference Include="Syncfusion.Compression.Base, Version=20.2460.0.36, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL" />
     <Reference Include="Syncfusion.Core.WinForms, Version=20.2460.0.36, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL" />
@@ -1112,8 +1109,7 @@
     <None Include="Resources\Message Card Divider.png" />
     <None Include="Resources\Selector Right.png" />
     <None Include="Resources\Selector Left.png" />
-    <None Include="bin\NolvusLauncher.exe" />
-    <Content Include="bin\NolvusTheme.dll" />
+    <None Include="bin\NymphLauncher.exe" />
     <Content Include="bin\Scripts\HandleENBDev.js" />
     <Content Include="bin\Scripts\IsDownloadAvailable.js" />
     <Content Include="bin\Scripts\IsFileDeleted.js" />
@@ -1189,7 +1185,9 @@
     <Content Include="bin\x86\README.txt" />
     <Content Include="bin\x86\swiftshader\libEGL.dll" />
     <Content Include="bin\x86\swiftshader\libGLESv2.dll" />
-    <Content Include="nolvus-ico.ico" />
+    <Content Include="nymphs-ico.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <None Include="Resources\NATL-1.jpg" />
     <None Include="Resources\Tundra-Lush.png" />
     <None Include="Resources\Fall-LessLush.png" />

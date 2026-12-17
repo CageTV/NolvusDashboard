@@ -46,7 +46,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Manager.Variant.v6
             InitializeComponent();
            
 
-            ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [Variant Manager]");
+            ServiceSingleton.Dashboard.Title("Nymph Installer - [Variant Manager]");
             ServiceSingleton.Dashboard.Info("Select the variant to change");
         }
 

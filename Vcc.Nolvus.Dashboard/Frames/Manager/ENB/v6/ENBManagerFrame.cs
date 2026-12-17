@@ -36,7 +36,7 @@ namespace Vcc.Nolvus.Dashboard.Frames.Manager.ENB.v6
         {
             InitializeComponent();
 
-            ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [ENB Manager]");
+            ServiceSingleton.Dashboard.Title("Nymph Installer - [ENB Manager]");
             ServiceSingleton.Dashboard.Info("Select an ENB to install");
         }
 

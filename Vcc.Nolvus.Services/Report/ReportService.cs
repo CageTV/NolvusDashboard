@@ -146,8 +146,8 @@ namespace Vcc.Nolvus.Services.Report
                 
                 CurrentLine += DrawString("Resolution : ", string.Format("{0}x{1}", Instance.SettingsManager.Width, Instance.SettingsManager.Height), Graphics, Report.PageSettings, CurrentLine);
                 
-                CurrentLine += DrawString("Downscaling : ", Instance.OptionsManager.GetOptionValue("DownScaling") == "TRUE" ? "Yes" : "No", Graphics, Report.PageSettings, CurrentLine);
-                CurrentLine += DrawString("Resolution : ", Instance.OptionsManager.GetOptionValue("DownScaling") == "TRUE" ? Instance.SettingsManager.DownScaledResolution : "-", Graphics, Report.PageSettings, CurrentLine);
+                CurrentLine += DrawString("Downscaling : ", Instance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE" ? "Yes" : "No", Graphics, Report.PageSettings, CurrentLine);
+                CurrentLine += DrawString("Resolution : ", Instance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE" ? Instance.SettingsManager.DownScaledResolution : "-", Graphics, Report.PageSettings, CurrentLine);
 
                 switch (Instance.SettingsManager.IniSettings)
                 {
@@ -227,7 +227,7 @@ namespace Vcc.Nolvus.Services.Report
                 }
                 else
                 {
-                    CurrentLine += DrawString("List status : ", "Vanilla Nolvus", Graphics, Report.PageSettings, CurrentLine);
+                    CurrentLine += DrawString("List status : ", "Vanilla Nymphs", Graphics, Report.PageSettings, CurrentLine);
                 }
 
                 CurrentLine += DrawString("Added mods : ", AddedMods.ToString(), Graphics, Report.PageSettings, CurrentLine);

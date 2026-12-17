@@ -56,19 +56,20 @@ namespace Vcc.Nolvus.Dashboard.Frames.Installer.v6
 
             LblVariant.Text = Instance.SettingsManager.Variant;
             LblResolution.Text = Instance.SettingsManager.GetSelectedResolution();
-            LblSREX.Text = Instance.OptionsManager.GetOptionValue("SREX") == "TRUE" ? "Yes" : "No";
+            LblSREX.Text = Instance.OptionsManager.GetOptionValue("SREX", "FALSE") == "TRUE" ? "Yes" : "No";
 
             var GPUs = await ApiManager.Service.Installer.GetGPUs();
 
             GPUsGrid.DataSource = GPUs.Select(x =>
             {
+                bool Supported = VariantRequirement == null || x.VRAM >= VariantRequirement.VRAM;
 
                 return new GPUObject()
                 {
                     VRAM = x.VRAM.ToString(),
                     GPU = string.Format("{0} {1}", x.Vendor, x.Name),
-                    Supported = x.VRAM >= VariantRequirement.VRAM ? true : false,
-                    Image = x.VRAM >= VariantRequirement.VRAM ? ServiceSingleton.Lib.ImageToByteArray(Properties.Resources.Check_01_24) : ServiceSingleton.Lib.ImageToByteArray(Properties.Resources.Cross_Close_24)
+                    Supported = Supported,
+                    Image = Supported ? ServiceSingleton.Lib.ImageToByteArray(Properties.Resources.Check_01_24) : ServiceSingleton.Lib.ImageToByteArray(Properties.Resources.Cross_Close_24)
                 };
 
             }).OrderBy(x => x.GPU).ToList();

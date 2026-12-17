@@ -50,8 +50,8 @@ namespace Vcc.Nolvus.Dashboard.Frames.Instance
 
         protected override void OnLoad()
         {            
-            ServiceSingleton.Dashboard.Title("Nolvus Dashboard");
-            ServiceSingleton.Dashboard.Info("Manage your Nolvus instances");
+            ServiceSingleton.Dashboard.Title("Nymph Installer");
+            ServiceSingleton.Dashboard.Info("Manage your Nymph instances");
 
             InstancesPanel.ContainerFrame = this;
             InstancesPanel.LoadInstances(ServiceSingleton.Instances.InstanceList);
@@ -64,17 +64,17 @@ namespace Vcc.Nolvus.Dashboard.Frames.Instance
 
         private void BtnDiscord_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://discord.gg/Zkh5PwD");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private void BtnDonate_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.paypal.com/paypalme/nolvus");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }
 
         private void BtnPatreon_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.patreon.com/nolvus");
+            System.Diagnostics.Process.Start("https://nymphnerds.com/");
         }        
     }
 }

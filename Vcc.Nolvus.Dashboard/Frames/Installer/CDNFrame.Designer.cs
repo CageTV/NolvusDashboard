@@ -120,7 +120,7 @@
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(431, 31);
             this.label5.TabIndex = 34;
-            this.label5.Text = "Only work for nexus mods and not for other file hosting web sites Nolvus connects" +
+            this.label5.Text = "Only work for nexus mods and not for other file hosting web sites Nymphs connects" +
     " onto";
             // 
             // DrpDwnLstDownLoc

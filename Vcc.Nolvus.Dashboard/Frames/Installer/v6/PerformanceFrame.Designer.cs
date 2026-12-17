@@ -355,7 +355,7 @@
             this.label32.Name = "label32";
             this.label32.Size = new System.Drawing.Size(293, 22);
             this.label32.TabIndex = 53;
-            this.label32.Text = "This new Nolvus version has some performance options";
+            this.label32.Text = "This new Nymphs version has some performance options";
             // 
             // BtnPrevious
             // 

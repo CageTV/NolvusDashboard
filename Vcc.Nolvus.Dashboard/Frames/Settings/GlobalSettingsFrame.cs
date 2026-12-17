@@ -75,11 +75,15 @@ namespace Vcc.Nolvus.Dashboard.Frames.Settings
             try
 
             {
-                ServiceSingleton.Dashboard.Title("Nolvus Dashboard - [Settings]");
+                ServiceSingleton.Dashboard.Title("Nymph Installer - [Settings]");
                 ServiceSingleton.Dashboard.Info("Global Settings");
 
                 TxtBxUserName.Text = ServiceSingleton.Globals.MegaEmail;
                 TxtBxPassword.Text = ServiceSingleton.Globals.MegaPassword;
+                TxtBxToken.Text = ServiceSingleton.Globals.InstallerToken;
+                TxtBxSiteEmail.Text = ServiceSingleton.Globals.SiteEmail;
+                TxtBxSitePassword.Text = ServiceSingleton.Globals.SitePassword;
+                UpdateSiteStatus();
 
                 PnlMessage.BackColor = Color.FromArgb(92, 184, 92);
                 PicBox.Image = Properties.Resources.Info;
@@ -168,6 +172,102 @@ namespace Vcc.Nolvus.Dashboard.Frames.Settings
                     UpdateButton("Save");
                     NolvusMessageBox.ShowMessage("Error", string.Format("Unexpected error ocurred with message : {0}", ex.Message), MessageBoxType.Error);                                            
                 }                    
+            }
+        }
+
+        private void UpdateSiteStatus()
+        {
+            try
+            {
+                var Auth = ServiceSingleton.GetService<INymphAuthService>();
+
+                if (Auth != null && Auth.IsSignedIn)
+                {
+                    LblSiteStatus.ForeColor = Color.FromArgb(92, 184, 92);
+                    LblSiteStatus.Text = "Signed in as " + Auth.SignedInEmail + ".";
+                }
+                else
+                {
+                    LblSiteStatus.ForeColor = Color.Gray;
+                    LblSiteStatus.Text = "Not signed in.";
+                }
+            }
+            catch
+            {
+                LblSiteStatus.ForeColor = Color.Gray;
+                LblSiteStatus.Text = "Not signed in.";
+            }
+        }
+
+        private async void BtnSiteSignIn_Click(object sender, EventArgs e)
+        {
+            string Email = TxtBxSiteEmail.Text.Trim();
+            string Password = TxtBxSitePassword.Text;
+
+            if (Email == string.Empty || Password == string.Empty)
+            {
+                NolvusMessageBox.ShowMessage("Nymphs Nerds account", "Enter your nymphnerds.com email (or username) and password.", MessageBoxType.Error);
+                return;
+            }
+
+            BtnSiteSignIn.Text = "Signing in...";
+            BtnSiteSignIn.Enabled = false;
+
+            try
+            {
+                await ServiceSingleton.NymphAuth.SignIn(Email, Password);
+                UpdateSiteStatus();
+                NolvusMessageBox.ShowMessage("Nymphs Nerds account", "Signed in as " + Email + ".", MessageBoxType.Info);
+            }
+            catch (Exception ex)
+            {
+                UpdateSiteStatus();
+                NolvusMessageBox.ShowMessage("Nymphs Nerds account", "Sign in failed : " + ex.Message, MessageBoxType.Error);
+            }
+            finally
+            {
+                BtnSiteSignIn.Text = "Sign in";
+                BtnSiteSignIn.Enabled = true;
+            }
+        }
+
+        private void BtnSiteSignOut_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (ServiceSingleton.NymphAuth != null)
+                {
+                    ServiceSingleton.NymphAuth.SignOut();
+                }
+
+                TxtBxSitePassword.Text = string.Empty;
+                UpdateSiteStatus();
+                NolvusMessageBox.ShowMessage("Nymphs Nerds account", "Signed out.", MessageBoxType.Info);
+            }
+            catch (Exception ex)
+            {
+                NolvusMessageBox.ShowMessage("Error", "Unable to sign out : " + ex.Message, MessageBoxType.Error);
+            }
+        }
+
+        private void BtnSaveToken_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                ServiceSingleton.Globals.InstallerToken = TxtBxToken.Text;
+
+                if (string.IsNullOrWhiteSpace(TxtBxToken.Text))
+                {
+                    NolvusMessageBox.ShowMessage("Installer token", "Installer token removed.", MessageBoxType.Info);
+                }
+                else
+                {
+                    NolvusMessageBox.ShowMessage("Installer token", "Installer token saved.", MessageBoxType.Info);
+                }
+            }
+            catch (Exception ex)
+            {
+                NolvusMessageBox.ShowMessage("Error", "Unable to save installer token : " + ex.Message, MessageBoxType.Error);
             }
         }
 

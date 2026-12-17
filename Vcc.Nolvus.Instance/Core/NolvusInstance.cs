@@ -116,6 +116,27 @@ namespace Vcc.Nolvus.Instance.Core
             Instance.SettingsManager.ArchiveDir = ServiceSingleton.Instances.ArchivesDirectory;
             Instance.SettingsManager.StockGame = Path.Combine(ServiceSingleton.Instances.InstancesDirectory, DTO.Name, "STOCK GAME");
 
+            try
+            {
+                var Variants = (await ApiManager.Service.Installer.GetNolvusVariants(DTO.Id))?.ToList();
+
+                if (Variants != null && Variants.Count > 0)
+                {
+                    var DefaultVariant = Variants.FirstOrDefault(x => x.Name == Instance.SettingsManager.Variant) ??
+                                         Variants.FirstOrDefault(x => x.Display) ??
+                                         Variants.First();
+
+                    if (!string.IsNullOrWhiteSpace(DefaultVariant.Name))
+                    {
+                        Instance.SettingsManager.Variant = DefaultVariant.Name;
+                    }
+                }
+            }
+            catch (Exception Ex)
+            {
+                ServiceSingleton.Logger.Log("Unable to load default variant for list " + DTO.Name + " : " + Ex.Message);
+            }
+
             await Instance.OptionsManager.LoadFromServer(Instance);            
 
             return Instance;

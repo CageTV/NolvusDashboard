@@ -27,38 +27,29 @@ namespace Vcc.Nolvus.Dashboard.Frames
             InitializeComponent();                  
         }               
 
-        private async Task CheckNolvus()
+        private async Task CheckNymph()
         {
             var Tsk = Task.Run(async () => 
             {
                 try
                 {
                     ServiceSingleton.Dashboard.Progress(0);
-                    ServiceSingleton.Dashboard.Status("Connecting to Nolvus...");
-                    ServiceSingleton.Logger.Log("Connecting to Nolvus...");
+                    ServiceSingleton.Dashboard.Status("Connecting to Nymph Nerds...");
+                    ServiceSingleton.Logger.Log("Connecting to Nymph Nerds...");
 
-                    var ApiUrl = ServiceSingleton.Globals.ApiUrl;                    
-                    var ApiVersion = ServiceSingleton.Globals.ApiVersion;                    
-                    var UserName = ServiceSingleton.Globals.NolvusUserName;
-                    var Password = ServiceSingleton.Globals.NolvusPassword;
+                    var ApiUrl = ServiceSingleton.Globals.ApiUrl;
+                    var ApiVersion = ServiceSingleton.Globals.ApiVersion;
 
-                    if (ApiVersion == string.Empty || UserName == string.Empty || Password == string.Empty)
-                    {                        
-                        throw new Exception("Nolvus settings missing, please check your Nolvus settings!");                        
-                    }
-                    else
+                    if (string.IsNullOrEmpty(ApiVersion))
                     {
-                        ApiManager.Init(ApiUrl, ApiVersion, UserName, ServiceSingleton.Lib.DecryptString(Password));
-
-                        if (!await ApiManager.Service.Installer.Authenticate(UserName, ServiceSingleton.Lib.DecryptString(Password)))
-                        {
-                            throw new Exception("Invalid Nolvus user name / password or your account has not been activated!");
-                        }                        
+                        throw new Exception("Nymph settings missing, please check your Nymph Installer settings!");
                     }
+
+                    ApiManager.Init(ApiUrl, ApiVersion);
 
                     ServiceSingleton.Dashboard.Progress(25);
 
-                    ServiceSingleton.Logger.Log("Connected to Nolvus");
+                    ServiceSingleton.Logger.Log("Connected to Nymph Nerds : " + ApiUrl);
                 }
                 catch (Exception ex)
                 {
@@ -69,7 +60,7 @@ namespace Vcc.Nolvus.Dashboard.Frames
                         CaughtException = ex.InnerException;
                     }
 
-                    throw new Exception("Error during Nolvus connection. The Nolvus web site may have issues currently. (Original message : " + CaughtException.Message + ")");
+                    throw new Exception("Error during Nymph Nerds connection. The nymphnerds.com web site may have issues currently. (Original message : " + CaughtException.Message + ")");
                 }
             });
 
@@ -98,7 +89,7 @@ namespace Vcc.Nolvus.Dashboard.Frames
                         NexusApi.ApiManager.Init(NexusApiKey, UserAgent, ServiceSingleton.Folders.NexusCacheDirectory);                       
 
                         ServiceSingleton.Dashboard.TitleInfo(NexusApi.ApiManager.AccountInfo.Name);
-                        ServiceSingleton.Dashboard.NexusAccount(ApiManager.Service.Installer.LoggedUser + "@" + NexusApi.ApiManager.AccountInfo.Name);
+                        ServiceSingleton.Dashboard.NexusAccount(NexusApi.ApiManager.AccountInfo.Name);
 
                         if (NexusApi.ApiManager.AccountInfo.IsPremium)
                         {
@@ -201,7 +192,7 @@ namespace Vcc.Nolvus.Dashboard.Frames
 
                         if (!ServiceSingleton.Updater.Installed || !await ServiceSingleton.Updater.IsValid(LatestDashboard.UpdaterHash) || ServiceSingleton.Updater.IsOlder(LatestDashboard.UpdaterVersion))
                         {                            
-                            ServiceSingleton.Logger.Log(string.Format("Downloading Nolvus Updater v{0}", LatestDashboard.UpdaterVersion));
+                            ServiceSingleton.Logger.Log(string.Format("Downloading Nymph Updater v{0}", LatestDashboard.UpdaterVersion));
 
                             await ServiceSingleton.Files.DownloadFile(LatestDashboard.UpdaterLink, ServiceSingleton.Updater.UpdaterExe, (s, e) =>
                             {
@@ -209,11 +200,11 @@ namespace Vcc.Nolvus.Dashboard.Frames
                                 ServiceSingleton.Dashboard.Progress(e.ProgressPercentage);
                             });
 
-                            ServiceSingleton.Logger.Log("Nolvus Updater downloaded");
+                            ServiceSingleton.Logger.Log("Nymph Updater downloaded");
                         }
                         else
                         {
-                            ServiceSingleton.Logger.Log("Nolvus Updater version is up to date");
+                            ServiceSingleton.Logger.Log("Nymph Updater version is up to date");
                         }
 
                         ServiceSingleton.Logger.Log("Launching updater...");
@@ -223,7 +214,7 @@ namespace Vcc.Nolvus.Dashboard.Frames
                     }
                     else
                     {
-                        ServiceSingleton.Logger.Log("Nolvus Dashboard installer is up to date");
+                        ServiceSingleton.Logger.Log("Nymph Installer is up to date");
                     }
                 }
                 catch (Exception ex)
@@ -235,7 +226,7 @@ namespace Vcc.Nolvus.Dashboard.Frames
                         CaughtException = ex.InnerException;
                     }
 
-                    throw new Exception("Error during Nolvus updates checking with message : " + CaughtException.Message + ")");
+                                            ServiceSingleton.Logger.Log("Update check skipped : " + CaughtException.Message);
                 }
             });
 
@@ -247,13 +238,13 @@ namespace Vcc.Nolvus.Dashboard.Frames
             {
                 try
                 {                    
-                    if (!File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NolvusDashboard.ini")))
+                    if (!File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NymphInstaller.ini")))
                     {
                         ServiceSingleton.Dashboard.LoadFrame<GameFrame>();
                     }
                     else
                     {                        
-                        await CheckNolvus();
+                        await CheckNymph();
                         await CheckForUpdates();
                         await CheckNexus();
 

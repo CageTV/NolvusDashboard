@@ -27,28 +27,22 @@ namespace Vcc.Nolvus.Api.Installer.Services
                 Builder.Append(Item.Key);
                 Builder.Append("=");
 
-                Type MyType = Item.Value.GetType();
+                string Value;
 
-                if (Item.Value is string)
+                if (Item.Value is double)
                 {
-                    Builder.Append(Item.Value.ToString());
-                }
-                else if (Item.Value is int)
-                {
-                    Builder.Append(Item.Value.ToString());
-                }
-                else if (Item.Value is double)
-                {
-                    Builder.Append(System.Convert.ToDouble(Item.Value).ToString(Culture));
+                    Value = System.Convert.ToDouble(Item.Value).ToString(Culture);
                 }
                 else if (Item.Value is DateTime)
                 {
-                    Builder.Append(System.Convert.ToDateTime(Item.Value).ToString(Culture));
+                    Value = System.Convert.ToDateTime(Item.Value).ToString(Culture);
                 }
-                else if (Item.Value is bool)
+                else
                 {
-                    Builder.Append(Item.Value.ToString());
+                    Value = System.Convert.ToString(Item.Value, Culture);
                 }
+
+                Builder.Append(Uri.EscapeDataString(Value ?? string.Empty));
 
                 if ( Counter != Parameters.Values.Count - 1)
                 {

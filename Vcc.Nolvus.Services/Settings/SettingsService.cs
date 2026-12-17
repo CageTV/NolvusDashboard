@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.IO;
 using System.Threading.Tasks;
 using IniParser;
 using IniParser.Model;
@@ -11,7 +12,7 @@ namespace Vcc.Nolvus.Services.Settings
 {
     public class SettingsService : ISettingsService
     {
-        public const string IniFile = "NolvusDashboard.ini";
+        public const string IniFile = "NymphInstaller.ini";
         public const string ProcessSection = "Process";
         public const string Count = "Count";
         public const string Retry = "Retry";
@@ -24,15 +25,50 @@ namespace Vcc.Nolvus.Services.Settings
         public const string DevSection = "Dev";
         public const string DebugEnabled = "Debug";
 
+        public const string DefaultIniTemplate = @"[Path]
+GamePath={0}
+
+[Nexus]
+ApiKey={1}
+UserAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/86.0.4240.75 Safari/537.36
+
+[Nymph]
+Version=v1
+SiteUrl=https://nymphnerds.com/
+ApiUrl=https://nymphnerds.com/
+Token=
+SiteEmail=
+SitePassword=
+SiteSession=
+UserAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/86.0.4240.75 Safari/537.36 Edge/18.19582
+
+[Process]
+Count = {2}
+Retry = 3
+ErrorsThreshold = 50
+
+[Misc]
+ForceAA=False
+RefreshInterval=10
+";
+
+        private static string IniPath
+        {
+            get
+            {
+                return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, IniFile);
+            }
+        }
+
         public void StoreIniValue(string Section, string Parameter, string Value)
         {
             var Parser = new FileIniDataParser();
 
-            IniData Data = Parser.ReadFile(IniFile);
+            IniData Data = Parser.ReadFile(IniPath);
 
             Data[Section][Parameter] = Value;
 
-            Parser.WriteFile(IniFile, Data);
+            Parser.WriteFile(IniPath, Data);
         }
 
         public void StoreIniValue(string File, string Section, string Parameter, string Value)
@@ -50,7 +86,7 @@ namespace Vcc.Nolvus.Services.Settings
         {
             var Parser = new FileIniDataParser();
 
-            IniData Data = Parser.ReadFile(IniFile);
+            IniData Data = Parser.ReadFile(IniPath);
 
             return Data[Section][Parameter];
         }
@@ -73,7 +109,7 @@ namespace Vcc.Nolvus.Services.Settings
         {
             var Parser = new FileIniDataParser();
 
-            IniData Data = Parser.ReadFile(IniFile);
+            IniData Data = Parser.ReadFile(IniPath);
 
             var _Section = Data.Sections.Where(x => x.SectionName == Section).FirstOrDefault();
 

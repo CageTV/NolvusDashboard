@@ -140,7 +140,7 @@
     <None Include="Resources\mod-def-22.png" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Resources\NolvusLauncher.exe" />
+    <None Include="Resources\NymphLauncher.exe" />
   </ItemGroup>
   <ItemGroup>
     <WCFMetadata Include="Service References\" />

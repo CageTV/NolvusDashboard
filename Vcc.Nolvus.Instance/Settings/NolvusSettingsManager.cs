@@ -54,7 +54,7 @@ namespace Vcc.Nolvus.Instance.Settings
         }
         public string GetSelectedHeight()
         {
-            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling") == "TRUE")
+            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE")
             {
                 return DownHeight;
             }
@@ -65,7 +65,7 @@ namespace Vcc.Nolvus.Instance.Settings
         }
         public string GetSelectedWidth()
         {
-            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling") == "TRUE")
+            if (ServiceSingleton.Instances.WorkingInstance.OptionsManager.GetOptionValue("DownScaling", "FALSE") == "TRUE")
             {
                 return DownWidth;
             }

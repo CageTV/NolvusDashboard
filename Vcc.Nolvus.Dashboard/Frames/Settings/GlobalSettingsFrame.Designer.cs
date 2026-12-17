@@ -60,6 +60,18 @@
             this.BtnCLearLogs = new Vcc.Nolvus.Components.Controls.FlatButton();
             this.label5 = new System.Windows.Forms.Label();
             this.BtnClearCache = new Vcc.Nolvus.Components.Controls.FlatButton();
+            this.LblToken = new System.Windows.Forms.Label();
+            this.TxtBxToken = new System.Windows.Forms.TextBox();
+            this.BtnSaveToken = new Vcc.Nolvus.Components.Controls.FlatButton();
+            this.panel4 = new System.Windows.Forms.Panel();
+            this.label9 = new System.Windows.Forms.Label();
+            this.LblSiteEmail = new System.Windows.Forms.Label();
+            this.TxtBxSiteEmail = new System.Windows.Forms.TextBox();
+            this.LblSitePassword = new System.Windows.Forms.Label();
+            this.TxtBxSitePassword = new System.Windows.Forms.TextBox();
+            this.BtnSiteSignIn = new Vcc.Nolvus.Components.Controls.FlatButton();
+            this.BtnSiteSignOut = new Vcc.Nolvus.Components.Controls.FlatButton();
+            this.LblSiteStatus = new System.Windows.Forms.Label();
             this.panel1.SuspendLayout();
             this.PnlMessage.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.PicBox)).BeginInit();
@@ -67,6 +79,7 @@
             this.panel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.DrpDwnLstProcessCount)).BeginInit();
             this.panel3.SuspendLayout();
+            this.panel4.SuspendLayout();
             this.SuspendLayout();
             // 
             // LblStepText
@@ -317,6 +330,9 @@
             this.panel2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.panel2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel2.Controls.Add(this.LblToken);
+            this.panel2.Controls.Add(this.TxtBxToken);
+            this.panel2.Controls.Add(this.BtnSaveToken);
             this.panel2.Controls.Add(this.label7);
             this.panel2.Controls.Add(this.DrpDwnLstProcessCount);
             this.panel2.Controls.Add(this.label8);
@@ -357,7 +373,44 @@
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(67, 21);
             this.label8.TabIndex = 74;
-            this.label8.Text = "Process";
+            this.label8.Text = "Process & Account";
+            // 
+            // LblToken
+            // 
+            this.LblToken.AutoSize = true;
+            this.LblToken.ForeColor = System.Drawing.Color.White;
+            this.LblToken.Location = new System.Drawing.Point(420, 45);
+            this.LblToken.Name = "LblToken";
+            this.LblToken.Size = new System.Drawing.Size(126, 13);
+            this.LblToken.TabIndex = 77;
+            this.LblToken.Text = "Installer token (optional)";
+            // 
+            // TxtBxToken
+            // 
+            this.TxtBxToken.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(54)))), ((int)(((byte)(54)))), ((int)(((byte)(54)))));
+            this.TxtBxToken.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.TxtBxToken.ForeColor = System.Drawing.Color.White;
+            this.TxtBxToken.Location = new System.Drawing.Point(560, 41);
+            this.TxtBxToken.Name = "TxtBxToken";
+            this.TxtBxToken.PasswordChar = '*';
+            this.TxtBxToken.Size = new System.Drawing.Size(335, 20);
+            this.TxtBxToken.TabIndex = 78;
+            // 
+            // BtnSaveToken
+            // 
+            this.BtnSaveToken.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(54)))), ((int)(((byte)(54)))), ((int)(((byte)(54)))));
+            this.BtnSaveToken.BorderColor = System.Drawing.Color.Gray;
+            this.BtnSaveToken.ForeColor = System.Drawing.Color.White;
+            this.BtnSaveToken.Font = new System.Drawing.Font("Segoe UI Semibold", 9F);
+            this.BtnSaveToken.Location = new System.Drawing.Point(915, 34);
+            this.BtnSaveToken.Name = "BtnSaveToken";
+            this.BtnSaveToken.OnHoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(83)))), ((int)(((byte)(83)))));
+            this.BtnSaveToken.Size = new System.Drawing.Size(94, 34);
+            this.BtnSaveToken.TabIndex = 79;
+            this.BtnSaveToken.Text = "Save token";
+            this.BtnSaveToken.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.BtnSaveToken.UseVisualStyleBackColor = false;
+            this.BtnSaveToken.Click += new System.EventHandler(this.BtnSaveToken_Click);
             // 
             // panel3
             // 
@@ -435,11 +488,122 @@
             this.BtnClearCache.UseVisualStyleBackColor = false;
             this.BtnClearCache.Click += new System.EventHandler(this.BtnClearCache_Click);
             // 
+            // panel4
+            // 
+            this.panel4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel4.Controls.Add(this.LblSiteStatus);
+            this.panel4.Controls.Add(this.BtnSiteSignOut);
+            this.panel4.Controls.Add(this.BtnSiteSignIn);
+            this.panel4.Controls.Add(this.TxtBxSitePassword);
+            this.panel4.Controls.Add(this.LblSitePassword);
+            this.panel4.Controls.Add(this.TxtBxSiteEmail);
+            this.panel4.Controls.Add(this.LblSiteEmail);
+            this.panel4.Controls.Add(this.label9);
+            this.panel4.Location = new System.Drawing.Point(8, 664);
+            this.panel4.Name = "panel4";
+            this.panel4.Size = new System.Drawing.Size(1080, 140);
+            this.panel4.TabIndex = 25;
+            // 
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label9.ForeColor = System.Drawing.Color.Orange;
+            this.label9.Location = new System.Drawing.Point(5, 5);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(190, 21);
+            this.label9.TabIndex = 75;
+            this.label9.Text = "Nymphs Nerds Account";
+            // 
+            // LblSiteEmail
+            // 
+            this.LblSiteEmail.AutoSize = true;
+            this.LblSiteEmail.ForeColor = System.Drawing.Color.White;
+            this.LblSiteEmail.Location = new System.Drawing.Point(10, 42);
+            this.LblSiteEmail.Name = "LblSiteEmail";
+            this.LblSiteEmail.Size = new System.Drawing.Size(92, 13);
+            this.LblSiteEmail.TabIndex = 76;
+            this.LblSiteEmail.Text = "Email or username";
+            // 
+            // TxtBxSiteEmail
+            // 
+            this.TxtBxSiteEmail.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(54)))), ((int)(((byte)(54)))), ((int)(((byte)(54)))));
+            this.TxtBxSiteEmail.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.TxtBxSiteEmail.ForeColor = System.Drawing.Color.White;
+            this.TxtBxSiteEmail.Location = new System.Drawing.Point(120, 40);
+            this.TxtBxSiteEmail.Name = "TxtBxSiteEmail";
+            this.TxtBxSiteEmail.Size = new System.Drawing.Size(230, 20);
+            this.TxtBxSiteEmail.TabIndex = 77;
+            // 
+            // LblSitePassword
+            // 
+            this.LblSitePassword.AutoSize = true;
+            this.LblSitePassword.ForeColor = System.Drawing.Color.White;
+            this.LblSitePassword.Location = new System.Drawing.Point(365, 42);
+            this.LblSitePassword.Name = "LblSitePassword";
+            this.LblSitePassword.Size = new System.Drawing.Size(53, 13);
+            this.LblSitePassword.TabIndex = 78;
+            this.LblSitePassword.Text = "Password";
+            // 
+            // TxtBxSitePassword
+            // 
+            this.TxtBxSitePassword.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(54)))), ((int)(((byte)(54)))), ((int)(((byte)(54)))));
+            this.TxtBxSitePassword.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.TxtBxSitePassword.ForeColor = System.Drawing.Color.White;
+            this.TxtBxSitePassword.Location = new System.Drawing.Point(430, 40);
+            this.TxtBxSitePassword.Name = "TxtBxSitePassword";
+            this.TxtBxSitePassword.PasswordChar = '*';
+            this.TxtBxSitePassword.Size = new System.Drawing.Size(220, 20);
+            this.TxtBxSitePassword.TabIndex = 79;
+            // 
+            // BtnSiteSignIn
+            // 
+            this.BtnSiteSignIn.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(54)))), ((int)(((byte)(54)))), ((int)(((byte)(54)))));
+            this.BtnSiteSignIn.BorderColor = System.Drawing.Color.Gray;
+            this.BtnSiteSignIn.ForeColor = System.Drawing.Color.White;
+            this.BtnSiteSignIn.Font = new System.Drawing.Font("Segoe UI Semibold", 9F);
+            this.BtnSiteSignIn.Location = new System.Drawing.Point(665, 34);
+            this.BtnSiteSignIn.Name = "BtnSiteSignIn";
+            this.BtnSiteSignIn.OnHoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(83)))), ((int)(((byte)(83)))));
+            this.BtnSiteSignIn.Size = new System.Drawing.Size(94, 34);
+            this.BtnSiteSignIn.TabIndex = 80;
+            this.BtnSiteSignIn.Text = "Sign in";
+            this.BtnSiteSignIn.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.BtnSiteSignIn.UseVisualStyleBackColor = false;
+            this.BtnSiteSignIn.Click += new System.EventHandler(this.BtnSiteSignIn_Click);
+            // 
+            // BtnSiteSignOut
+            // 
+            this.BtnSiteSignOut.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(54)))), ((int)(((byte)(54)))), ((int)(((byte)(54)))));
+            this.BtnSiteSignOut.BorderColor = System.Drawing.Color.Gray;
+            this.BtnSiteSignOut.ForeColor = System.Drawing.Color.White;
+            this.BtnSiteSignOut.Font = new System.Drawing.Font("Segoe UI Semibold", 9F);
+            this.BtnSiteSignOut.Location = new System.Drawing.Point(770, 34);
+            this.BtnSiteSignOut.Name = "BtnSiteSignOut";
+            this.BtnSiteSignOut.OnHoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(83)))), ((int)(((byte)(83)))));
+            this.BtnSiteSignOut.Size = new System.Drawing.Size(94, 34);
+            this.BtnSiteSignOut.TabIndex = 81;
+            this.BtnSiteSignOut.Text = "Sign out";
+            this.BtnSiteSignOut.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.BtnSiteSignOut.UseVisualStyleBackColor = false;
+            this.BtnSiteSignOut.Click += new System.EventHandler(this.BtnSiteSignOut_Click);
+            // 
+            // LblSiteStatus
+            // 
+            this.LblSiteStatus.AutoSize = true;
+            this.LblSiteStatus.ForeColor = System.Drawing.Color.Gray;
+            this.LblSiteStatus.Location = new System.Drawing.Point(10, 84);
+            this.LblSiteStatus.Name = "LblSiteStatus";
+            this.LblSiteStatus.Size = new System.Drawing.Size(71, 13);
+            this.LblSiteStatus.TabIndex = 82;
+            this.LblSiteStatus.Text = "Not signed in.";
+            // 
             // GlobalSettingsFrame
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(54)))), ((int)(((byte)(54)))), ((int)(((byte)(54)))));
+            this.Controls.Add(this.panel4);
             this.Controls.Add(this.panel3);
             this.Controls.Add(this.panel2);
             this.Controls.Add(this.panel1);
@@ -458,6 +622,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.DrpDwnLstProcessCount)).EndInit();
             this.panel3.ResumeLayout(false);
             this.panel3.PerformLayout();
+            this.panel4.ResumeLayout(false);
+            this.panel4.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -492,5 +658,17 @@
         private Components.Controls.FlatButton BtnCLearLogs;
         private Components.Controls.FlatButton BtnClearCache;
         private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.Label LblToken;
+        private System.Windows.Forms.TextBox TxtBxToken;
+        private Components.Controls.FlatButton BtnSaveToken;
+        private System.Windows.Forms.Panel panel4;
+        private System.Windows.Forms.Label label9;
+        private System.Windows.Forms.Label LblSiteEmail;
+        private System.Windows.Forms.TextBox TxtBxSiteEmail;
+        private System.Windows.Forms.Label LblSitePassword;
+        private System.Windows.Forms.TextBox TxtBxSitePassword;
+        private Components.Controls.FlatButton BtnSiteSignIn;
+        private Components.Controls.FlatButton BtnSiteSignOut;
+        private System.Windows.Forms.Label LblSiteStatus;
     }
 }

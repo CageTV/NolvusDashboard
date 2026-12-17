@@ -91,9 +91,9 @@ namespace Vcc.Nolvus.NexusApi
 				};
 			}
 
-            httpClient.DefaultRequestHeaders.Add("Application-Name", "Nolvus Dashboard");
+            httpClient.DefaultRequestHeaders.Add("Application-Name", "Nymph Installer");
 
-            string Version = FileVersionInfo.GetVersionInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NolvusDashboard.exe")).ProductVersion;
+            string Version = FileVersionInfo.GetVersionInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NymphInstaller.exe")).ProductVersion;
             Version = Version.Substring(0, Version.LastIndexOf('.'));
 
             httpClient.DefaultRequestHeaders.Add("Application-Version", Version);

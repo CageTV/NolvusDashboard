@@ -110,7 +110,7 @@
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(293, 54);
             this.label4.TabIndex = 0;
-            this.label4.Text = "Select the ENB you want to install. PI-CHO is the default Nolvus ENB preset and t" +
+            this.label4.Text = "Select the ENB you want to install. PI-CHO is the default Nymphs ENB preset and t" +
     "he one that works better with the list.";
             // 
             // panel2

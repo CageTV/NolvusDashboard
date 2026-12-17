@@ -115,7 +115,7 @@
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(293, 27);
             this.label5.TabIndex = 2;
-            this.label5.Text = "Please select your Nolvus instance.";
+            this.label5.Text = "Please select your Nymph instance.";
             // 
             // BtnContinue
             // 
@@ -141,7 +141,7 @@
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(293, 27);
             this.label4.TabIndex = 0;
-            this.label4.Text = "Welcome to Nolvus mod list installation.";
+            this.label4.Text = "Welcome to Nymph Installer.";
             // 
             // panel2
             // 
